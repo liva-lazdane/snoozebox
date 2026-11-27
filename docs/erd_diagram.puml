@@ -1,0 +1,154 @@
+@startuml SnoozeBox_ERD
+' SnoozeBox – entity relationship diagram (Step 4a)
+hide circle
+skinparam linetype ortho
+skinparam class {
+  BackgroundColor #F4F1FF
+  BorderColor #5B4BB7
+}
+
+entity users {
+  * id : serial <<PK>>
+  --
+  * name : text
+  * email : text <<unique>>
+  * password_hash : text
+  * role : napper | operator
+  isic_number : text <<unique>>
+  student_verified_at : timestamptz
+  * created_at : timestamptz
+}
+
+entity nap_passes {
+  * id : serial <<PK>>
+  --
+  * code : text <<unique>>
+  * phone : text <<unique>>
+  user_id : int <<FK, unique>>
+  * created_at : timestamptz
+}
+
+entity phone_verifications {
+  * id : serial <<PK>>
+  --
+  * phone : text
+  * code_hash : text
+  * attempts : int
+  * expires_at : timestamptz
+  used_at : timestamptz
+}
+
+entity password_resets {
+  * id : serial <<PK>>
+  --
+  * user_id : int <<FK>>
+  * token_hash : text
+  * expires_at : timestamptz
+  used_at : timestamptz
+}
+
+entity locations {
+  * id : serial <<PK>>
+  --
+  * name : text
+  * city : text
+}
+
+entity pods {
+  * id : serial <<PK>>
+  --
+  * location_id : int <<FK>>
+  * label : text
+  * state : free | occupied | cleaning | out_of_order
+  * door : open | closed
+  * state_changed_at : timestamptz
+}
+
+entity sessions {
+  * id : serial <<PK>>
+  --
+  * nap_pass_id : int <<FK>>
+  * pod_id : int <<FK>>
+  * started_at : timestamptz
+  ended_at : timestamptz
+  units : int
+  base_price_h : int
+  long_stay_off_h : int
+  discount_id : int <<FK>>
+  * discount_off_h : int
+  final_price_h : int
+  * payment_status : open | unpaid | paid | free
+  paid_at : timestamptz
+}
+
+entity payments {
+  * id : serial <<PK>>
+  --
+  * session_id : int <<FK, unique>>
+  * amount_h : int
+  * card_last4 : text
+  * created_at : timestamptz
+}
+
+entity tariffs {
+  * id : serial <<PK>>
+  --
+  * name : text
+  * price_per_unit_h : int
+  * starts_at : time
+  * ends_at : time
+  * active : boolean
+}
+
+entity long_stay_steps {
+  * id : serial <<PK>>
+  --
+  * from_minute : int <<unique>>
+  * percent_off : int
+}
+
+entity discounts {
+  * id : serial <<PK>>
+  --
+  * code : text <<unique>>
+  * type : percent | fixed
+  * value : int
+  * audience : public | assigned | students
+  * once_per_nap_pass : boolean
+  * active : boolean
+  valid_until : date
+}
+
+entity discount_assignments {
+  * discount_id : int <<PK, FK>>
+  * user_id : int <<PK, FK>>
+}
+
+entity door_events {
+  * id : serial <<PK>>
+  --
+  * pod_id : int <<FK>>
+  * action : open | close
+  * reason : entry | exit | manual
+  operator_id : int <<FK>>
+  * created_at : timestamptz
+}
+
+entity settings {
+  * key : text <<PK>>
+  --
+  * value : text
+}
+
+users        |o--o| nap_passes : has
+users        ||--o{ password_resets
+nap_passes   ||--o{ sessions : uses
+locations    ||--|{ pods : contains
+pods         ||--o{ sessions : hosts
+pods         ||--o{ door_events
+users        |o--o{ door_events : manual by
+sessions     ||--o| payments : paid by
+discounts    |o--o{ sessions : applied to
+discounts    ||--o{ discount_assignments
+users        ||--o{ discount_assignments
+@enduml
