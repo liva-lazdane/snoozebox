@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SnoozeBox</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <script type="module" src="js/pages/dashboard.js"></script>
+</head>
+<body>
+  <sb-header></sb-header>
+
+  <!-- Dashboard header with tabs -->
+  <section class="dash-head">
+    <div class="inner">
+      <div class="dash-title-row">
+        <div>
+          <p class="eyebrow" data-i18n="dash.kicker"></p>
+          <h1 data-i18n="dash.title"></h1>
+        </div>
+        <p class="dash-clock" id="clock" aria-hidden="true"></p>
+      </div>
+      <div class="tabs" role="tablist" aria-label="Dashboard">
+        <button role="tab" id="tab-map" aria-controls="panel-map" data-tab="map" data-i18n="dash.tabMap"></button>
+        <button role="tab" id="tab-sessions" aria-controls="panel-sessions" data-tab="sessions" data-i18n="dash.tabSessions"></button>
+        <button role="tab" id="tab-prices" aria-controls="panel-prices" data-tab="prices" data-i18n="dash.tabPrices"></button>
+        <button role="tab" id="tab-discounts" aria-controls="panel-discounts" data-tab="discounts" data-i18n="dash.tabDiscounts"></button>
+        <button role="tab" id="tab-students" aria-controls="panel-students" data-tab="students" data-i18n="dash.tabStudents"></button>
+      </div>
+    </div>
+  </section>
+
+  <main class="dash-main">
+    <!-- ===================== 1. Live map (FR-23 to FR-26) ===================== -->
+    <section role="tabpanel" id="panel-map" aria-labelledby="tab-map">
+      <div class="summary" id="summary"></div>
+      <div class="alert-bar" id="overstay-bar" role="alert" hidden></div>
+      <div id="map"></div>
+      <p class="muted small" id="map-updated"></p>
+      <button type="button" class="btn-link small muted" id="demo-reset" hidden data-i18n="dash.demoReset"></button>
+    </section>
+
+    <!-- ===================== 2. All stays (FR-22) ===================== -->
+    <section role="tabpanel" id="panel-sessions" aria-labelledby="tab-sessions" hidden>
+      <div class="toolbar">
+        <div class="field">
+          <label for="f-location" data-i18n="dash.filterLocation"></label>
+          <select id="f-location"><option value="" data-i18n="dash.all"></option></select>
+        </div>
+        <div class="field">
+          <label for="f-status" data-i18n="dash.filterStatus"></label>
+          <select id="f-status">
+            <option value="" data-i18n="dash.all"></option>
+            <option value="open" data-i18n="account.stOpen"></option>
+            <option value="unpaid" data-i18n="account.stUnpaid"></option>
+            <option value="paid" data-i18n="account.stPaid"></option>
+            <option value="free" data-i18n="account.stFree"></option>
+          </select>
+        </div>
+        <p class="toolbar-sum" id="sessions-sum"></p>
+      </div>
+      <div class="table-card">
+        <table class="dash-table">
+          <thead>
+            <tr>
+              <th scope="col" data-i18n="dash.colStart"></th>
+              <th scope="col" data-i18n="dash.colPlace"></th>
+              <th scope="col">NapPass</th>
+              <th scope="col" data-i18n="dash.colDuration"></th>
+              <th scope="col" class="num" data-i18n="dash.colPrice"></th>
+              <th scope="col" data-i18n="dash.colStatus"></th>
+            </tr>
+          </thead>
+          <tbody id="sessions-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===================== 3. Prices (FR-20, FR-27) ===================== -->
+    <section role="tabpanel" id="panel-prices" aria-labelledby="tab-prices" hidden>
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 data-i18n="dash.tariffsTitle"></h2>
+            <p class="muted" data-i18n="dash.tariffsText"></p>
+          </div>
+          <button type="button" class="btn btn-secondary" id="tariff-add" data-i18n="dash.tariffAdd"></button>
+        </div>
+        <div class="table-wrap">
+          <table class="dash-table edit-table">
+            <thead>
+              <tr>
+                <th scope="col" data-i18n="dash.colName"></th>
+                <th scope="col" data-i18n="dash.colFrom"></th>
+                <th scope="col" data-i18n="dash.colTo"></th>
+                <th scope="col" data-i18n="dash.colPerUnit"></th>
+                <th scope="col" data-i18n="dash.colActive"></th>
+                <th scope="col"><span class="visually-hidden" data-i18n="dash.colActions"></span></th>
+              </tr>
+            </thead>
+            <tbody id="tariffs-body"></tbody>
+          </table>
+        </div>
+        <p class="form-error" id="tariffs-error" role="alert"></p>
+        <button type="button" class="btn btn-primary" id="tariffs-save" data-i18n="dash.save"></button>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="dash.longTitle"></h2>
+        <p class="muted" data-i18n="dash.longText"></p>
+        <div id="steps-list" class="steps-edit"></div>
+        <button type="button" class="btn-link" id="step-add" data-i18n="dash.stepAdd"></button>
+        <div class="field" style="max-width:260px;margin-top:24px">
+          <label for="max-stay" data-i18n="dash.maxStay"></label>
+          <input id="max-stay" type="number" min="1" max="24" step="1">
+          <span class="hint" data-i18n="dash.maxStayHint"></span>
+        </div>
+        <p class="form-error" id="settings-error" role="alert"></p>
+        <button type="button" class="btn btn-primary" id="settings-save" data-i18n="dash.save"></button>
+      </div>
+    </section>
+
+    <!-- ===================== 4. Discounts (FR-21) ===================== -->
+    <section role="tabpanel" id="panel-discounts" aria-labelledby="tab-discounts" hidden>
+      <div class="card">
+        <div class="card-head">
+          <h2 data-i18n="dash.discountsTitle"></h2>
+          <button type="button" class="btn btn-primary" id="discount-new" data-i18n="dash.discountNew"></button>
+        </div>
+        <div class="table-wrap">
+          <table class="dash-table">
+            <thead>
+              <tr>
+                <th scope="col" data-i18n="dash.colCode"></th>
+                <th scope="col" data-i18n="dash.colValue"></th>
+                <th scope="col" data-i18n="dash.colWho"></th>
+                <th scope="col" data-i18n="dash.colRules"></th>
+                <th scope="col" data-i18n="dash.colActive"></th>
+                <th scope="col"><span class="visually-hidden" data-i18n="dash.colActions"></span></th>
+              </tr>
+            </thead>
+            <tbody id="discounts-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== 5. Students (FR-28) ===================== -->
+    <section role="tabpanel" id="panel-students" aria-labelledby="tab-students" hidden>
+      <div class="card">
+        <h2 data-i18n="dash.studentsTitle"></h2>
+        <p class="muted" data-i18n="dash.studentsText"></p>
+        <div class="table-wrap">
+          <table class="dash-table">
+            <thead>
+              <tr>
+                <th scope="col" data-i18n="dash.colName"></th>
+                <th scope="col">E-mail</th>
+                <th scope="col">ISIC</th>
+                <th scope="col"><span class="visually-hidden" data-i18n="dash.colActions"></span></th>
+              </tr>
+            </thead>
+            <tbody id="students-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <sb-footer></sb-footer>
+
+  <!-- Pod detail (click on a pod) -->
+  <dialog id="pod-dialog" class="ticket" aria-labelledby="pod-title">
+    <div class="ticket-head">
+      <sb-mark></sb-mark>
+      <div>
+        <div class="ticket-kind" id="pod-location"></div>
+        <div class="ticket-title" id="pod-title"></div>
+      </div>
+      <button type="button" class="dialog-close" data-close data-i18n-aria-label="common.close">×</button>
+    </div>
+    <div class="ticket-body">
+      <div id="pod-info"></div>
+      <p class="form-error" id="pod-error" role="alert"></p>
+      <div class="pod-actions" id="pod-actions"></div>
+      <div class="door-row">
+        <span id="pod-door"></span>
+        <div class="row">
+          <button type="button" class="btn btn-secondary btn-sm" id="door-open" data-i18n="dash.doorOpen"></button>
+          <button type="button" class="btn btn-secondary btn-sm" id="door-close" data-i18n="dash.doorClose"></button>
+        </div>
+      </div>
+      <h3 class="events-title" data-i18n="dash.doorLog"></h3>
+      <ul class="events" id="pod-events"></ul>
+    </div>
+  </dialog>
+
+  <!-- New / edit discount -->
+  <dialog id="discount-dialog" class="ticket" aria-labelledby="discount-title">
+    <div class="ticket-head">
+      <sb-mark></sb-mark>
+      <div>
+        <div class="ticket-kind" data-i18n="dash.discountKind"></div>
+        <div class="ticket-title" id="discount-title"></div>
+      </div>
+      <button type="button" class="dialog-close" data-close data-i18n-aria-label="common.close">×</button>
+    </div>
+    <form class="ticket-body" id="discount-form" novalidate>
+      <div class="field">
+        <label for="d-code" data-i18n="dash.colCode"></label>
+        <input id="d-code" autocomplete="off" spellcheck="false" style="text-transform:uppercase;font-family:var(--font-mono)">
+        <span class="hint" data-i18n="dash.codeHint"></span>
+      </div>
+      <div class="card-grid">
+        <div class="field">
+          <label for="d-type" data-i18n="dash.type"></label>
+          <select id="d-type">
+            <option value="percent" data-i18n="dash.typePercent"></option>
+            <option value="fixed" data-i18n="dash.typeFixed"></option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="d-value" id="d-value-label"></label>
+          <input id="d-value" type="number" min="1" step="1">
+        </div>
+      </div>
+      <div class="field" style="margin-top:16px">
+        <label for="d-audience" data-i18n="dash.colWho"></label>
+        <select id="d-audience">
+          <option value="public" data-i18n="account.forEveryone"></option>
+          <option value="students" data-i18n="account.forStudents"></option>
+          <option value="assigned" data-i18n="dash.audienceAssigned"></option>
+        </select>
+      </div>
+      <div class="field" id="d-emails-field" hidden>
+        <label for="d-emails" data-i18n="dash.emails"></label>
+        <input id="d-emails" placeholder="napper@snoozebox.local">
+        <span class="hint" data-i18n="dash.emailsHint"></span>
+      </div>
+      <div class="field">
+        <label for="d-until" data-i18n="dash.validUntil"></label>
+        <input id="d-until" type="date">
+      </div>
+      <label class="check"><input type="checkbox" id="d-once"> <span data-i18n="dash.oncePerNapPass"></span></label>
+      <label class="check" style="margin-top:10px"><input type="checkbox" id="d-active" checked> <span data-i18n="dash.colActive"></span></label>
+      <p class="form-error" id="discount-error" role="alert" style="margin-top:14px"></p>
+      <button type="submit" class="btn btn-primary btn-block" style="margin-top:8px" data-i18n="dash.save"></button>
+    </form>
+  </dialog>
+</body>
+</html>

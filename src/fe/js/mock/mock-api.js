@@ -1,9 +1,8 @@
 // Fake API: behaves like the real backend, but everything happens in the browser.
-// "Database" = localStorage, so created NapPasses, accounts and payments survive a page reload.
+// Data lives in the mock "database" (mock-db.js) and in localStorage, so it survives a reload.
 import { ApiError } from '../errors.js';
-import {
-  locations, pricing, discounts, demoUsers, demoNapPasses, demoSessions, MOCK_SMS_CODE,
-} from './mock-data.js';
+import { locations, demoUsers, MOCK_SMS_CODE } from './mock-data.js';
+import { db, saveDb, resetDb, nextId } from './mock-db.js';
 import { calculatePrice } from '../pricing.js';
 import { storage } from '../utils.js';
 
@@ -13,6 +12,7 @@ const delay = (ms = 300) => new Promise((resolve) => setTimeout(resolve, ms));
 const PHONE_RE = /^\+[1-9]\d{7,14}$/;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const ISIC_RE = /^[A-Z]\d{12}[A-Z]$/;           // BR-17: letter + 12 digits + letter
+const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
 const MIN_PASSWORD = 8;
 // No 0/O/1/I so the code is easy to read and type
 const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -22,9 +22,12 @@ function randomCode(length) {
   for (let i = 0; i < length; i++) code += CODE_ALPHABET[Math.floor(Math.random() * CODE_ALPHABET.length)];
   return code;
 }
+/** Prices for calculations: only ACTIVE tariffs. (To change prices, edit db().pricing directly.) */
+const pricing = () => ({ ...db().pricing, tariffs: db().pricing.tariffs.filter((t) => t.active !== false) });
+const discounts = () => db().discounts;
 
 // ============================================================================
-// Mock "tables"
+// Accounts + NapPasses ("tables")
 // ============================================================================
 
 /** All accounts: demo accounts (+ changes made in this browser) and new sign-ups */
@@ -47,31 +50,29 @@ function saveUser(user) {
   }
 }
 
-/** All NapPasses: demo ones + ones created in this browser (stored by phone) */
+/** All NapPasses: demo ones (in the db) + ones created on the home page (stored by phone) */
 function napPasses() {
-  return [...demoNapPasses, ...Object.values(storage.get('mock.napPasses') || {})];
+  return [...db().napPasses, ...Object.values(storage.get('mock.napPasses') || {})];
 }
 
 function saveNapPass(napPass) {
+  const i = db().napPasses.findIndex((np) => np.code === napPass.code);
+  if (i >= 0) {
+    db().napPasses[i] = napPass;
+    saveDb();
+    return;
+  }
   const created = storage.get('mock.napPasses') || {};
   created[napPass.phone] = napPass;
   storage.set('mock.napPasses', created);
 }
 
-function findNapPass(code) {
-  return napPasses().find((np) => np.code === code) || null;
-}
+const findNapPass = (code) => napPasses().find((np) => np.code === code) || null;
 
 /** BR-17: a NapPass gets student discounts if its account has an ISIC number */
 function isStudentNapPass(napPass) {
   const owner = users().find((u) => u.id === napPass?.userId);
   return Boolean(owner?.isic);
-}
-
-/** Demo sessions + what was paid in this browser */
-function allSessions() {
-  const payments = storage.get('mock.payments') || {};
-  return demoSessions().map((s) => (payments[s.id] ? { ...s, ...payments[s.id] } : s));
 }
 
 /** What the API sends about a user (never the password!) */
@@ -87,32 +88,38 @@ function requireUser() {
   if (!user) throw new ApiError('not_signed_in', 401);
   return user;
 }
+function requireOperator() {
+  const user = requireUser();
+  if (user.role !== 'operator') throw new ApiError('forbidden', 403);
+  return user;
+}
 
 // ============================================================================
-// Locations & prices
+// Locations & prices (public)
 // ============================================================================
 
 export async function getLocations() {
   await delay();
-  return locations.map((loc) => ({
-    id: loc.id,
-    name: loc.name,
-    city: loc.city,
-    podsTotal: loc.pods.length,
-    podsFree: loc.pods.filter((state) => state === 'free').length,
-  }));
+  return locations.map((loc) => {
+    const pods = db().pods.filter((p) => p.locationId === loc.id);
+    return {
+      id: loc.id, name: loc.name, city: loc.city,
+      podsTotal: pods.length,
+      podsFree: pods.filter((p) => p.state === 'free').length,
+    };
+  });
 }
 
 export async function getPricing() {
   await delay(150);
-  return structuredClone(pricing);
+  return structuredClone(pricing());
 }
 
 // ============================================================================
 // Phone verification (FR-01, FR-05, BR-16)
 // ============================================================================
 
-const pendingCodes = new Map(); // phone → { attempts, expiresAt, verified }
+const pendingCodes = new Map(); // phone → { attempts, expiresAt }
 
 export async function requestPhoneCode(phone) {
   await delay();
@@ -228,12 +235,12 @@ export async function getMyAccount() {
   const user = requireUser();
   const napPass = napPasses().find((np) => np.userId === user.id) || null;
   const sessions = napPass
-    ? allSessions().filter((s) => s.napPassCode === napPass.code)
+    ? db().sessions.filter((s) => s.napPassCode === napPass.code)
         .sort((a, b) => new Date(b.startedAt) - new Date(a.startedAt))
         .map((s) => present(s))
     : [];
-  const used = (storage.get('mock.usedOnce') || {})[napPass?.code] || [];
-  const myDiscounts = discounts
+  const used = db().usedOnce[napPass?.code] || [];
+  const myDiscounts = discounts()
     .filter((d) => d.active && (!d.validUntil || new Date(`${d.validUntil}T23:59:59+01:00`) > new Date()))
     .filter((d) => d.audience === 'public'
       || (d.audience === 'students' && user.isic)
@@ -274,9 +281,7 @@ export async function removeIsic() {
 // Stays & payment (FR-02, FR-03, UC-03)
 // ============================================================================
 
-function findDiscount(code) {
-  return discounts.find((x) => x.code === String(code).trim().toUpperCase()) || null;
-}
+const findDiscount = (code) => discounts().find((x) => x.code === String(code).trim().toUpperCase()) || null;
 
 /** Check a discount code for this NapPass (BR-09, BR-10, BR-17). Returns the discount or throws. */
 function checkDiscount(code, napPass) {
@@ -286,27 +291,31 @@ function checkDiscount(code, napPass) {
   if (d.validUntil && new Date(`${d.validUntil}T23:59:59+01:00`) < new Date()) throw new ApiError('discount_expired', 400);
   if (d.audience === 'students' && !isStudentNapPass(napPass)) throw new ApiError('discount_students_only', 400);
   if (d.audience === 'assigned' && !d.assignedTo?.includes(napPass.userId)) throw new ApiError('discount_not_assigned', 400);
-  const used = storage.get('mock.usedOnce') || {};
-  if (d.oncePerNapPass && used[napPass.code]?.includes(d.code)) throw new ApiError('discount_already_used', 400);
+  if (d.oncePerNapPass && db().usedOnce[napPass.code]?.includes(d.code)) throw new ApiError('discount_already_used', 400);
   return d;
 }
 
 /** Session as the API sends it: with the price (running price if still inside). */
 function present(session, discount = null) {
-  const end = session.endedAt ?? new Date();
+  const end = session.endedAt ? new Date(session.endedAt) : new Date();
   let price = session.price;
   if (!price) {
     const used = discount ?? (session.discountCode ? findDiscount(session.discountCode) : null);
-    price = calculatePrice({ start: session.startedAt, end, pricing, discount: used });
+    price = calculatePrice({ start: session.startedAt, end, pricing: pricing(), discount: used });
   }
+  const minutes = Math.floor((end - new Date(session.startedAt)) / 60_000);
   return {
     id: session.id,
+    napPassCode: session.napPassCode,
+    podId: session.podId,
     location: session.location,
     pod: session.pod,
-    startedAt: new Date(session.startedAt).toISOString(),
-    endedAt: session.endedAt ? new Date(session.endedAt).toISOString() : null,
+    startedAt: session.startedAt,
+    endedAt: session.endedAt,
+    minutes,
+    overstay: !session.endedAt && minutes > pricing().maxStayMinutes,   // BR-14
     status: session.status,
-    paidAt: session.paidAt ? new Date(session.paidAt).toISOString() : null,
+    paidAt: session.paidAt ?? null,
     discountCode: discount?.code ?? session.discountCode ?? null,
     price,
   };
@@ -319,10 +328,9 @@ function present(session, discount = null) {
 export async function lookupNapPass(rawCode) {
   await delay();
   const code = String(rawCode).trim().toUpperCase();
-  const napPass = findNapPass(code);
-  if (!napPass) throw new ApiError('nappass_not_found', 404);
+  if (!findNapPass(code)) throw new ApiError('nappass_not_found', 404);
 
-  const sessions = allSessions().filter((s) => s.napPassCode === code);
+  const sessions = db().sessions.filter((s) => s.napPassCode === code);
   const pick = sessions.find((s) => s.status === 'unpaid')
             || sessions.find((s) => s.status === 'open')
             || sessions.filter((s) => s.status === 'paid' || s.status === 'free')
@@ -336,7 +344,7 @@ export async function lookupNapPass(rawCode) {
 /** Price with a discount code, before paying. */
 export async function previewPayment(sessionId, discountCode) {
   await delay(200);
-  const session = allSessions().find((s) => s.id === sessionId);
+  const session = db().sessions.find((s) => s.id === sessionId);
   if (!session || session.status !== 'unpaid') throw new ApiError('session_not_payable', 409);
   const discount = checkDiscount(discountCode, findNapPass(session.napPassCode));
   return present(session, discount);
@@ -357,35 +365,246 @@ function checkCard(card) {
 
 export async function paySession(sessionId, { discountCode = null, card = null } = {}) {
   await delay(700);
-  const session = allSessions().find((s) => s.id === sessionId);
+  const session = db().sessions.find((s) => s.id === sessionId);
   if (!session || session.status !== 'unpaid') throw new ApiError('session_not_payable', 409);
   const napPass = findNapPass(session.napPassCode);
   const discount = checkDiscount(discountCode, napPass);
-  const price = calculatePrice({ start: session.startedAt, end: session.endedAt, pricing, discount });
+  const price = calculatePrice({ start: session.startedAt, end: session.endedAt, pricing: pricing(), discount });
 
   const free = price.totalH === 0;                       // BR-12: 0 CZK → no card needed
   const cardLast4 = free ? null : checkCard(card);
 
-  const payments = storage.get('mock.payments') || {};
-  payments[session.id] = {
-    status: free ? 'free' : 'paid',
-    paidAt: new Date().toISOString(),
-    discountCode: discount?.code ?? null,
-    price,
-    cardLast4,
-  };
-  storage.set('mock.payments', payments);
+  Object.assign(session, {
+    status: free ? 'free' : 'paid', paidAt: new Date().toISOString(),
+    discountCode: discount?.code ?? null, price, cardLast4,
+  });
   if (discount?.oncePerNapPass) {
-    const used = storage.get('mock.usedOnce') || {};
-    used[napPass.code] = [...(used[napPass.code] || []), discount.code];
-    storage.set('mock.usedOnce', used);
+    db().usedOnce[napPass.code] = [...(db().usedOnce[napPass.code] || []), discount.code];
   }
-  const stillBlocked = allSessions().some((s) => s.napPassCode === napPass.code && s.status === 'unpaid');
-  return { session: present({ ...session, ...payments[session.id] }), napPassUnblocked: !stillBlocked };
+  saveDb();
+  const stillBlocked = db().sessions.some((s) => s.napPassCode === napPass.code && s.status === 'unpaid');
+  return { session: present(session), napPassUnblocked: !stillBlocked };
 }
 
-/** Demo helper: forget all payments made in this browser. */
+/** Demo helper: back to the original demo data (pods, stays, prices, discounts). */
 export function resetMockPayments() {
-  storage.set('mock.payments', {});
-  storage.set('mock.usedOnce', {});
+  resetDb();
+}
+
+// ============================================================================
+// Operator: live pod map (FR-23 to FR-26)
+// ============================================================================
+
+function podView(pod) {
+  const loc = locations.find((l) => l.id === pod.locationId);
+  const session = db().sessions.find((s) => s.podId === pod.id && s.status === 'open');
+  return {
+    id: pod.id, label: pod.label, state: pod.state, door: pod.door,
+    stateChangedAt: pod.stateChangedAt,
+    locationId: loc.id, locationName: loc.name,
+    session: session ? present(session) : null,
+  };
+}
+
+export async function getPods() {
+  await delay(150);
+  requireOperator();
+  return {
+    maxStayMinutes: pricing().maxStayMinutes,
+    locations: locations.map((loc) => ({
+      id: loc.id, name: loc.name, city: loc.city,
+      pods: db().pods.filter((p) => p.locationId === loc.id).map(podView),
+    })),
+  };
+}
+
+/** Allowed state changes for the operator (BR-04, BR-05). "occupied" only comes from the terminal. */
+const OPERATOR_TRANSITIONS = {
+  cleaning: ['free', 'out_of_order'],
+  free: ['out_of_order'],
+  out_of_order: ['free'],
+  occupied: [],
+};
+
+export async function setPodState(podId, state) {
+  await delay(200);
+  requireOperator();
+  const pod = db().pods.find((p) => p.id === podId);
+  if (!pod) throw new ApiError('pod_not_found', 404);
+  if (pod.state === 'occupied') throw new ApiError('pod_occupied', 409);
+  if (!OPERATOR_TRANSITIONS[pod.state].includes(state)) throw new ApiError('invalid_transition', 409);
+  pod.state = state;
+  pod.stateChangedAt = new Date().toISOString();
+  saveDb();
+  return podView(pod);
+}
+
+/** FR-24: open / close the door by hand (e.g. to help someone). Every action is logged. */
+export async function doorAction(podId, action) {
+  await delay(200);
+  const operator = requireOperator();
+  const pod = db().pods.find((p) => p.id === podId);
+  if (!pod) throw new ApiError('pod_not_found', 404);
+  if (!['open', 'close'].includes(action)) throw new ApiError('invalid_action', 400);
+  pod.door = action === 'open' ? 'open' : 'closed';
+  db().doorEvents.unshift({ id: nextId(), podId, action, reason: 'manual', by: operator.name, at: new Date().toISOString() });
+  db().doorEvents.length = Math.min(db().doorEvents.length, 200);
+  saveDb();
+  return podView(pod);
+}
+
+export async function getDoorEvents(podId) {
+  await delay(100);
+  requireOperator();
+  return db().doorEvents.filter((e) => e.podId === podId).slice(0, 6);
+}
+
+// ============================================================================
+// Operator: all stays (FR-22)
+// ============================================================================
+
+export async function getAllSessions({ locationId = null, status = null } = {}) {
+  await delay();
+  requireOperator();
+  return db().sessions
+    .filter((s) => !locationId || Math.floor(s.podId / 100) === Number(locationId))
+    .filter((s) => !status || s.status === status)
+    .sort((a, b) => new Date(b.startedAt) - new Date(a.startedAt))
+    .map((s) => present(s));
+}
+
+// ============================================================================
+// Operator: tariffs, long-stay steps, limits (FR-20, FR-27)
+// ============================================================================
+
+const toMin = (hhmm) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3));
+function covers(t, minute) {
+  const from = toMin(t.startsAt);
+  const to = toMin(t.endsAt);
+  return from < to ? minute >= from && minute < to : minute >= from || minute < to;
+}
+
+/** Every quarter hour of the day must have exactly one active tariff (otherwise no price can be calculated). */
+function checkTariffs(list) {
+  for (const t of list) {
+    if (!String(t.name ?? '').trim()) throw new ApiError('tariff_name_required', 400);
+    if (!TIME_RE.test(t.startsAt) || !TIME_RE.test(t.endsAt) || t.startsAt === t.endsAt) throw new ApiError('tariff_time_invalid', 400);
+    if (!Number.isInteger(t.pricePerUnitH) || t.pricePerUnitH <= 0) throw new ApiError('tariff_price_invalid', 400);
+  }
+  const active = list.filter((t) => t.active !== false);
+  for (let m = 0; m < 1440; m += 15) {
+    const n = active.filter((t) => covers(t, m)).length;
+    if (n === 0) throw new ApiError('tariffs_gap', 400);
+    if (n > 1) throw new ApiError('tariffs_overlap', 400);
+  }
+}
+
+export async function getTariffs() {
+  await delay(150);
+  requireOperator();
+  return structuredClone(db().pricing.tariffs);
+}
+
+/** Save the whole tariff list at once (so the "no gap / no overlap" check works). */
+export async function saveTariffs(list) {
+  await delay();
+  requireOperator();
+  const clean = list.map((t) => ({
+    id: t.id ?? nextId(), name: String(t.name ?? '').trim(), pricePerUnitH: Number(t.pricePerUnitH),
+    startsAt: t.startsAt, endsAt: t.endsAt, active: t.active !== false,
+  }));
+  checkTariffs(clean);
+  db().pricing.tariffs = clean;
+  saveDb();
+  return structuredClone(clean);
+}
+
+export async function getSettings() {
+  await delay(150);
+  requireOperator();
+  const p = pricing();
+  return { longStaySteps: structuredClone(p.longStaySteps), maxStayMinutes: p.maxStayMinutes, unitMinutes: p.unitMinutes };
+}
+
+export async function saveSettings({ longStaySteps, maxStayMinutes }) {
+  await delay();
+  requireOperator();
+  const steps = [...longStaySteps].map((s) => ({ fromMinute: Number(s.fromMinute), percentOff: Number(s.percentOff) }))
+    .sort((a, b) => a.fromMinute - b.fromMinute);
+  if (!steps.length || steps[0].fromMinute !== 0) throw new ApiError('steps_must_start_at_zero', 400);
+  if (steps.some((s) => !Number.isInteger(s.percentOff) || s.percentOff < 0 || s.percentOff > 90)) throw new ApiError('steps_percent_invalid', 400);
+  if (new Set(steps.map((s) => s.fromMinute)).size !== steps.length) throw new ApiError('steps_duplicate', 400);
+  if (!Number.isInteger(maxStayMinutes) || maxStayMinutes < 60 || maxStayMinutes > 24 * 60) throw new ApiError('max_stay_invalid', 400);
+  Object.assign(db().pricing, { longStaySteps: steps, maxStayMinutes });
+  saveDb();
+  return getSettings();
+}
+
+// ============================================================================
+// Operator: discount codes (FR-21)
+// ============================================================================
+
+export async function getDiscounts() {
+  await delay(150);
+  requireOperator();
+  return discounts().map((d) => ({
+    ...structuredClone(d),
+    assignedEmails: (d.assignedTo || []).map((id) => users().find((u) => u.id === id)?.email).filter(Boolean),
+  }));
+}
+
+export async function saveDiscount(input, originalCode = null) {
+  await delay();
+  requireOperator();
+  const code = String(input.code ?? '').trim().toUpperCase();
+  if (!/^[A-Z0-9]{3,20}$/.test(code)) throw new ApiError('discount_code_invalid', 400);
+  if (code !== originalCode && findDiscount(code)) throw new ApiError('discount_code_taken', 409);
+  if (!['percent', 'fixed'].includes(input.type)) throw new ApiError('discount_type_invalid', 400);
+  const value = Number(input.value);
+  if (!Number.isInteger(value) || value <= 0 || (input.type === 'percent' && value > 100)) throw new ApiError('discount_value_invalid', 400);
+  if (!['public', 'students', 'assigned'].includes(input.audience)) throw new ApiError('discount_audience_invalid', 400);
+  let assignedTo = [];
+  if (input.audience === 'assigned') {
+    const emails = (input.assignedEmails || []).map((e) => e.trim().toLowerCase()).filter(Boolean);
+    const found = emails.map((e) => users().find((u) => u.email === e));
+    if (!emails.length || found.some((u) => !u)) throw new ApiError('discount_emails_invalid', 400);
+    assignedTo = found.map((u) => u.id);
+  }
+  const discount = {
+    code, type: input.type, value, audience: input.audience, assignedTo,
+    oncePerNapPass: Boolean(input.oncePerNapPass), active: input.active !== false,
+    validUntil: input.validUntil || null,
+  };
+  const list = discounts();
+  const i = list.findIndex((d) => d.code === (originalCode ?? code));
+  if (i >= 0) list[i] = discount; else list.push(discount);
+  saveDb();
+  return discount;
+}
+
+export async function deleteDiscount(code) {
+  await delay();
+  requireOperator();
+  db().discounts = discounts().filter((d) => d.code !== code);
+  saveDb();
+  return { ok: true };
+}
+
+// ============================================================================
+// Operator: students (FR-28)
+// ============================================================================
+
+export async function getStudents() {
+  await delay(150);
+  requireOperator();
+  return users().filter((u) => u.isic).map((u) => ({ id: u.id, name: u.name, email: u.email, isic: u.isic }));
+}
+
+export async function removeStudent(userId) {
+  await delay();
+  requireOperator();
+  const user = users().find((u) => u.id === userId);
+  if (!user) throw new ApiError('user_not_found', 404);
+  saveUser({ ...user, isic: null });
+  return { ok: true };
 }

@@ -99,3 +99,66 @@ export function previewPayment(sessionId, discountCode) {
 export function paySession(sessionId, { discountCode, card }) {
   return request('POST', `/api/sessions/${sessionId}/payment`, { discountCode, card });
 }
+
+// ---- Operator (dashboard) ----
+
+export function getPods() {
+  return request('GET', '/api/operator/pods');
+}
+
+export function setPodState(podId, state) {
+  return request('PUT', `/api/operator/pods/${podId}/state`, { state });
+}
+
+export function doorAction(podId, action) {
+  return request('POST', `/api/operator/pods/${podId}/door`, { action });
+}
+
+export function getDoorEvents(podId) {
+  return request('GET', `/api/operator/pods/${podId}/door-events`);
+}
+
+export function getAllSessions({ locationId = null, status = null } = {}) {
+  const q = new URLSearchParams();
+  if (locationId) q.set('locationId', locationId);
+  if (status) q.set('status', status);
+  return request('GET', `/api/operator/sessions?${q}`);
+}
+
+export function getTariffs() {
+  return request('GET', '/api/operator/tariffs');
+}
+
+export function saveTariffs(list) {
+  return request('PUT', '/api/operator/tariffs', list);
+}
+
+export function getSettings() {
+  return request('GET', '/api/operator/settings');
+}
+
+export function saveSettings(settings) {
+  return request('PUT', '/api/operator/settings', settings);
+}
+
+export function getDiscounts() {
+  return request('GET', '/api/operator/discounts');
+}
+
+export function saveDiscount(discount, originalCode = null) {
+  return originalCode
+    ? request('PUT', `/api/operator/discounts/${encodeURIComponent(originalCode)}`, discount)
+    : request('POST', '/api/operator/discounts', discount);
+}
+
+export function deleteDiscount(code) {
+  return request('DELETE', `/api/operator/discounts/${encodeURIComponent(code)}`);
+}
+
+export function getStudents() {
+  return request('GET', '/api/operator/students');
+}
+
+export function removeStudent(userId) {
+  return request('DELETE', `/api/operator/students/${userId}`);
+}
