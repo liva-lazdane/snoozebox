@@ -215,7 +215,10 @@
     "discount_value_invalid": "Enter a positive whole number (percent max. 100).",
     "discount_audience_invalid": "Invalid group.",
     "discount_emails_invalid": "Enter e-mails of existing accounts.",
-    "user_not_found": "Account not found."
+    "user_not_found": "Account not found.",
+    "nappass_blocked": "Please pay your last stay first.",
+    "nappass_in_use": "You are already in another pod with this NapPass.",
+    "pod_not_available": "This pod is not free right now."
   },
   "auth": {
     "show": "Show",
@@ -412,6 +415,43 @@
     "studentRemoved": "Student status removed: {name}.",
     "noStudents": "No students.",
     "noAccessTitle": "Operators only",
-    "noAccess": "This page is only available for operator accounts."
+    "noAccess": "This page is only available for operator accounts.",
+    "openTerminal": "Open this pod's terminal ↗"
+  },
+  "terminal": {
+    "pageTitle": "Pod terminal – SnoozeBox",
+    "backToDashboard": "Back to dashboard",
+    "changePod": "Change pod",
+    "setupKicker": "Terminal setup",
+    "setupTitle": "Which pod does this terminal belong to?",
+    "setupText": "Simulation of the screen at the pod door. Choose a location and a pod.",
+    "start": "Start terminal",
+    "free": "Free",
+    "scanTitle": "Scan your NapPass",
+    "cameraOff": "The camera is off.",
+    "cameraOn": "Turn on camera",
+    "cameraDenied": "Camera access was denied. Allow it in the browser, or type the code below.",
+    "cameraUnavailable": "No camera available (works only on localhost or HTTPS). Type the code below.",
+    "orType": "Or type your NapPass code",
+    "open": "Open",
+    "nowTariff": "{name} – right now",
+    "okTitle": "Door open",
+    "okText": "Sleep well! 😴 You can leave any time.",
+    "noTitle": "The door stays closed",
+    "scanToPay": "Scan and pay on your phone",
+    "inside": "Occupied",
+    "leave": "Leave pod",
+    "leaveHint": "The door always opens. Your stay ends and the price is calculated.",
+    "reminder": "In {min} min you reach the maximum stay ({h} h).",
+    "overstay": "Maximum stay ({h} h) exceeded – the operator has been notified.",
+    "byeTitle": "Goodbye!",
+    "byePay": "Please pay online. Your NapPass is blocked until you pay.",
+    "byeFree": "This stay is free.",
+    "toCleaning": "The pod now goes to cleaning.",
+    "cleaningTitle": "This pod is being cleaned",
+    "outTitle": "This pod is out of order",
+    "useOther": "Please use another free pod.",
+    "autoUpdate": "This screen updates by itself.",
+    "demoCodes": "Demo:"
   }
 }

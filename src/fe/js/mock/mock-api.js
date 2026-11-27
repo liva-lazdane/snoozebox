@@ -608,3 +608,75 @@ export async function removeStudent(userId) {
   saveUser({ ...user, isic: null });
   return { ok: true };
 }
+
+// ============================================================================
+// Pod terminal (FR-30 to FR-34). The real terminal sends an API key (FR-34);
+// the virtual terminal in the browser is used by a signed-in operator (ADR-08).
+// ============================================================================
+
+const REMINDER_MINUTES = 30;   // FR-33: reminder 30 min before the max. stay
+
+function terminalPod(podId) {
+  const pod = db().pods.find((p) => p.id === Number(podId));
+  if (!pod) throw new ApiError('pod_not_found', 404);
+  return pod;
+}
+
+function logDoor(pod, reason) {
+  pod.door = 'closed';   // the door opens for a moment and closes again by itself
+  db().doorEvents.unshift({ id: nextId(), podId: pod.id, action: 'open', reason, by: null, at: new Date().toISOString() });
+}
+
+/** State of one pod, as the terminal screen needs it */
+export async function getTerminalPod(podId) {
+  await delay(120);
+  requireOperator();
+  const view = podView(terminalPod(podId));
+  return { ...view, maxStayMinutes: pricing().maxStayMinutes, reminderMinutes: REMINDER_MINUTES };
+}
+
+/** FR-31: someone scans a NapPass at the door → BR-01 decides if the door opens */
+export async function terminalEnter(podId, rawCode) {
+  await delay(250);
+  requireOperator();
+  const pod = terminalPod(podId);
+  const code = String(rawCode ?? '').trim().toUpperCase();
+  const napPass = findNapPass(code);
+  if (!napPass) throw new ApiError('nappass_not_found', 404);
+  if (pod.state !== 'free') throw new ApiError('pod_not_available', 409);
+  const mine = db().sessions.filter((s) => s.napPassCode === code);
+  if (mine.some((s) => s.status === 'unpaid')) throw new ApiError('nappass_blocked', 409);   // BR-03
+  if (mine.some((s) => s.status === 'open')) throw new ApiError('nappass_in_use', 409);      // one stay at a time
+
+  const loc = locations.find((l) => l.id === pod.locationId);
+  const session = {
+    id: nextId(), napPassCode: code, podId: pod.id, location: loc.name, pod: pod.label,
+    startedAt: new Date().toISOString(), endedAt: null, status: 'open',
+  };
+  db().sessions.push(session);
+  pod.state = 'occupied';
+  pod.stateChangedAt = session.startedAt;
+  logDoor(pod, 'entry');
+  saveDb();
+  return { door: 'open', session: present(session) };
+}
+
+/** FR-32: "Leave pod" → the door ALWAYS opens (BR-02), the stay ends, pod goes to cleaning (BR-04) */
+export async function terminalExit(podId) {
+  await delay(250);
+  requireOperator();
+  const pod = terminalPod(podId);
+  const session = db().sessions.find((s) => s.podId === pod.id && s.status === 'open');
+  logDoor(pod, 'exit');   // even without a session: nobody is ever locked in
+  if (!session) {
+    saveDb();
+    return { door: 'open', session: null };
+  }
+  session.endedAt = new Date().toISOString();
+  session.price = calculatePrice({ start: session.startedAt, end: session.endedAt, pricing: pricing() });
+  session.status = session.price.totalH === 0 ? 'free' : 'unpaid';   // BR-12
+  pod.state = 'cleaning';
+  pod.stateChangedAt = session.endedAt;
+  saveDb();
+  return { door: 'open', session: present(session) };
+}

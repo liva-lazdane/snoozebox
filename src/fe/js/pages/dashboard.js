@@ -181,6 +181,7 @@ async function renderPod() {
   if (pod.state === 'out_of_order') add('dash.setBack', 'free');
   if (pod.state === 'occupied') actions.append(el('p', 'muted small', t('dash.occupiedNote')));
 
+  $('pod-terminal').href = `terminal.html?pod=${pod.id}`;
   $('pod-door').textContent = `${t('dash.door')}: ${t(pod.door === 'open' ? 'dash.doorIsOpen' : 'dash.doorIsClosed')}`;
 
   const events = await api.getDoorEvents(pod.id);

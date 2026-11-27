@@ -215,7 +215,10 @@
     "discount_value_invalid": "Zadejte kladné celé číslo (procenta max. 100).",
     "discount_audience_invalid": "Neplatná skupina.",
     "discount_emails_invalid": "Zadejte e-maily existujících účtů.",
-    "user_not_found": "Účet nenalezen."
+    "user_not_found": "Účet nenalezen.",
+    "nappass_blocked": "Nejdřív prosím zaplaťte svůj poslední pobyt.",
+    "nappass_in_use": "S tímto NapPassem už jste v jiné kabině.",
+    "pod_not_available": "Tato kabina teď není volná."
   },
   "auth": {
     "show": "Zobrazit",
@@ -412,6 +415,43 @@
     "studentRemoved": "Status studenta odebrán: {name}.",
     "noStudents": "Žádní studenti.",
     "noAccessTitle": "Jen pro operátory",
-    "noAccess": "Tato stránka je dostupná pouze pro účty operátorů."
+    "noAccess": "Tato stránka je dostupná pouze pro účty operátorů.",
+    "openTerminal": "Otevřít terminál této kabiny ↗"
+  },
+  "terminal": {
+    "pageTitle": "Terminál kabiny – SnoozeBox",
+    "backToDashboard": "Zpět na dashboard",
+    "changePod": "Změnit kabinu",
+    "setupKicker": "Nastavení terminálu",
+    "setupTitle": "Ke které kabině patří tento terminál?",
+    "setupText": "Simulace obrazovky u dveří kabiny. Vyberte místo a kabinu.",
+    "start": "Spustit terminál",
+    "free": "Volno",
+    "scanTitle": "Naskenujte svůj NapPass",
+    "cameraOff": "Kamera je vypnutá.",
+    "cameraOn": "Zapnout kameru",
+    "cameraDenied": "Přístup ke kameře byl zamítnut. Povolte ho v prohlížeči, nebo napište kód níže.",
+    "cameraUnavailable": "Kamera není k dispozici (funguje jen na localhost nebo HTTPS). Napište kód níže.",
+    "orType": "Nebo napište kód NapPassu",
+    "open": "Otevřít",
+    "nowTariff": "{name} – právě teď",
+    "okTitle": "Dveře otevřeny",
+    "okText": "Dobrou noc! 😴 Odejít můžete kdykoli.",
+    "noTitle": "Dveře zůstávají zavřené",
+    "scanToPay": "Naskenujte a zaplaťte v telefonu",
+    "inside": "Obsazeno",
+    "leave": "Opustit kabinu",
+    "leaveHint": "Dveře se vždy otevřou. Pobyt skončí a spočítá se cena.",
+    "reminder": "Za {min} min dosáhnete maximální délky pobytu ({h} h).",
+    "overstay": "Maximální délka pobytu ({h} h) překročena – operátor byl upozorněn.",
+    "byeTitle": "Na shledanou!",
+    "byePay": "Zaplaťte prosím online. Do zaplacení je NapPass zablokovaný.",
+    "byeFree": "Tento pobyt je zdarma.",
+    "toCleaning": "Kabina teď jde na úklid.",
+    "cleaningTitle": "Kabina se právě uklízí",
+    "outTitle": "Kabina je mimo provoz",
+    "useOther": "Použijte prosím jinou volnou kabinu.",
+    "autoUpdate": "Obrazovka se sama aktualizuje.",
+    "demoCodes": "Demo:"
   }
 }

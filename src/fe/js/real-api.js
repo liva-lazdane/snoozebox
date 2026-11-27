@@ -162,3 +162,17 @@ export function getStudents() {
 export function removeStudent(userId) {
   return request('DELETE', `/api/operator/students/${userId}`);
 }
+
+// ---- Pod terminal ----
+
+export function getTerminalPod(podId) {
+  return request('GET', `/api/terminal/pods/${podId}`);
+}
+
+export function terminalEnter(podId, napPassCode) {
+  return request('POST', `/api/terminal/pods/${podId}/enter`, { napPassCode });
+}
+
+export function terminalExit(podId) {
+  return request('POST', `/api/terminal/pods/${podId}/exit`);
+}

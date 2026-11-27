@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SnoozeBox</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/terminal.css">
+  <!-- QR scanner (classic script → creates window.jsQR) -->
+  <script src="vendor/jsqr/jsQR.js"></script>
+  <script type="module" src="js/pages/terminal.js"></script>
+</head>
+<body class="terminal-body">
+  <!-- Top bar of the simulated device -->
+  <header class="t-bar">
+    <a class="logo" href="dashboard.html" data-i18n-aria-label="terminal.backToDashboard"><sb-mark></sb-mark><span class="logo-word">Snooze<em>Box</em></span></a>
+    <div class="t-where" id="t-where"></div>
+    <div class="t-right">
+      <span class="t-clock" id="t-clock"></span>
+      <button type="button" class="t-icon" id="t-lang" aria-label="CZ / EN"></button>
+      <button type="button" class="t-icon" id="t-settings" data-i18n-aria-label="terminal.changePod" hidden>⚙</button>
+    </div>
+  </header>
+
+  <main class="t-main">
+    <!-- 0. Setup: which pod is this terminal for? (FR-30) -->
+    <section class="screen" id="s-setup" hidden>
+      <p class="t-kicker" data-i18n="terminal.setupKicker"></p>
+      <h1 data-i18n="terminal.setupTitle"></h1>
+      <p class="t-text" data-i18n="terminal.setupText"></p>
+      <form id="setup-form" class="t-form">
+        <div class="field">
+          <label for="setup-location" data-i18n="dash.filterLocation"></label>
+          <select id="setup-location"></select>
+        </div>
+        <div class="field">
+          <label for="setup-pod" data-i18n="pay.pod"></label>
+          <select id="setup-pod"></select>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block" data-i18n="terminal.start"></button>
+      </form>
+      <p class="t-error" id="setup-error" role="alert"></p>
+    </section>
+
+    <!-- 1. Waiting: scan your NapPass (FR-31) -->
+    <section class="screen" id="s-idle" hidden>
+      <p class="t-kicker"><span class="dot free"></span><span data-i18n="terminal.free"></span></p>
+      <h1 data-i18n="terminal.scanTitle"></h1>
+      <div class="scanner" id="scanner">
+        <video id="video" playsinline muted></video>
+        <div class="scan-frame" aria-hidden="true"><span class="scan-line"></span></div>
+        <div class="scanner-off" id="scanner-off">
+          <p id="camera-msg" data-i18n="terminal.cameraOff"></p>
+          <button type="button" class="btn btn-primary" id="camera-on" data-i18n="terminal.cameraOn"></button>
+        </div>
+      </div>
+      <form id="code-form" class="code-form" novalidate>
+        <label for="code-input" data-i18n="terminal.orType"></label>
+        <div class="code-row">
+          <input id="code-input" autocomplete="off" spellcheck="false" placeholder="NP-XXXXXX">
+          <button type="submit" class="btn btn-primary" data-i18n="terminal.open"></button>
+        </div>
+      </form>
+      <p class="t-tariff" id="t-tariff"></p>
+    </section>
+
+    <!-- 2. Door opens (accepted) -->
+    <section class="screen screen-ok" id="s-ok" hidden>
+      <div class="big-icon" aria-hidden="true">🔓</div>
+      <h1 data-i18n="terminal.okTitle"></h1>
+      <p class="t-text" data-i18n="terminal.okText"></p>
+    </section>
+
+    <!-- 3. Door stays closed (refused) -->
+    <section class="screen screen-no" id="s-no" hidden>
+      <div class="big-icon" aria-hidden="true">⛔</div>
+      <h1 data-i18n="terminal.noTitle"></h1>
+      <p class="t-text" id="no-reason"></p>
+      <div class="no-pay" id="no-pay" hidden>
+        <sb-qr id="no-pay-qr"></sb-qr>
+        <p class="t-small" data-i18n="terminal.scanToPay"></p>
+      </div>
+      <button type="button" class="btn btn-secondary on-dark" id="no-back" data-i18n="common.back"></button>
+    </section>
+
+    <!-- 4. Inside: timer, running price, leave button (FR-32, FR-33) -->
+    <section class="screen" id="s-inside" hidden>
+      <p class="t-kicker"><span class="dot occupied"></span><span data-i18n="terminal.inside"></span> · <span id="inside-code"></span></p>
+      <div class="banner warn" id="inside-reminder" role="alert" hidden></div>
+      <div class="banner alarm" id="inside-overstay" role="alert" hidden></div>
+      <p class="timer" id="inside-timer">0:00:00</p>
+      <p class="t-text"><span data-i18n="pay.runningTotal"></span>: <strong id="inside-price"></strong></p>
+      <button type="button" class="btn btn-primary leave-btn" id="leave" data-i18n="terminal.leave"></button>
+      <p class="t-small" data-i18n="terminal.leaveHint"></p>
+    </section>
+
+    <!-- 5. Goodbye: price + QR to pay -->
+    <section class="screen" id="s-bye" hidden>
+      <div class="big-icon" aria-hidden="true">🔓</div>
+      <h1 data-i18n="terminal.byeTitle"></h1>
+      <div class="bye-grid">
+        <div>
+          <p class="t-text" id="bye-duration"></p>
+          <p class="bye-price" id="bye-price"></p>
+          <p class="t-text" id="bye-note"></p>
+        </div>
+        <div class="bye-qr">
+          <sb-qr id="bye-qr"></sb-qr>
+          <p class="t-small" data-i18n="terminal.scanToPay"></p>
+        </div>
+      </div>
+      <p class="t-small">🧹 <span data-i18n="terminal.toCleaning"></span></p>
+      <button type="button" class="btn btn-secondary on-dark" id="bye-done" data-i18n="napPass.done"></button>
+    </section>
+
+    <!-- 6. Pod not usable now (cleaning / out of order) -->
+    <section class="screen" id="s-unavailable" hidden>
+      <div class="big-icon" id="un-icon" aria-hidden="true">🧹</div>
+      <h1 id="un-title"></h1>
+      <p class="t-text" data-i18n="terminal.useOther"></p>
+      <p class="t-small" data-i18n="terminal.autoUpdate"></p>
+    </section>
+  </main>
+
+  <div class="t-demo" id="t-demo" hidden>
+    <span data-i18n="terminal.demoCodes"></span>
+    <button type="button" class="btn-link" data-demo="NP-PAID03">NP-PAID03</button>
+    <button type="button" class="btn-link" data-demo="NP-DEMO01">NP-DEMO01</button>
+    <button type="button" class="btn-link" data-demo="NP-OPER04">NP-OPER04</button>
+  </div>
+</body>
+</html>

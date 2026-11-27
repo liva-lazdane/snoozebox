@@ -1,0 +1,1088 @@
+openapi: 3.1.0
+info:
+  title: SnoozeBox API
+  version: 1.0.0
+  summary: Backend API for self-service sleep pods.
+  description: |
+    API contract between the SnoozeBox frontend (`src/fe`) and backend (`src/be`) – ADR-14.
+    The frontend mock (`src/fe/js/mock/mock-api.js`) follows the same contract.
+
+    **Conventions**
+    - All money values are integers in **haléře** (100 h = 1 CZK), field names end with `H` (BR-11).
+    - All times are ISO 8601 strings in UTC; the frontend shows them in Europe/Prague.
+    - Errors always have the form `{ "error": "<code>" }` – the frontend translates the code.
+    - Login: signed token (JWT) in the HttpOnly cookie `sid` (ADR-07).
+    - Demo fields (`demoCode`, `demoLink`) are only sent when the server runs with `DEV_SHOW_CODES=true`
+      (no real SMS / e-mail in this project).
+  license:
+    name: MIT
+    identifier: MIT
+servers:
+  - url: http://localhost:8080
+    description: Local Docker Compose (nginx forwards /api to the backend)
+tags:
+  - name: System
+  - name: Public
+    description: Locations, prices, NapPass, paying – no account needed
+  - name: Auth
+    description: Sign up, sign in, password reset
+  - name: Me
+    description: The signed-in napper
+  - name: Operator
+    description: Dashboard – role `operator` only
+  - name: Terminal
+    description: Pod terminal – operator login (virtual terminal) or `X-Terminal-Key` (hardware)
+
+paths:
+  # ---------------------------------------------------------------- System
+  /api/health:
+    get:
+      tags: [System]
+      operationId: getHealth
+      summary: Is the backend (and the database) alive?
+      security: []
+      responses:
+        '200':
+          description: Backend and database are OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, db]
+                properties:
+                  status: { type: string, enum: [ok] }
+                  db: { type: string, enum: [ok] }
+                  time: { type: string, format: date-time }
+        '503':
+          $ref: '#/components/responses/Error'
+
+  # ---------------------------------------------------------------- Public
+  /api/locations:
+    get:
+      tags: [Public]
+      operationId: getLocations
+      summary: Locations with the number of free pods (FR-04)
+      security: []
+      responses:
+        '200':
+          description: All locations
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/LocationSummary' }
+
+  /api/pricing:
+    get:
+      tags: [Public]
+      operationId: getPricing
+      summary: Active tariffs, long-stay steps and limits (FR-09)
+      security: []
+      responses:
+        '200':
+          description: Current prices
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Pricing' }
+
+  /api/nap-passes/phone-code:
+    post:
+      tags: [Public]
+      operationId: requestPhoneCode
+      summary: Send a 6-digit SMS code to a phone number (FR-01, FR-05)
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [phone]
+              properties:
+                phone: { $ref: '#/components/schemas/Phone' }
+      responses:
+        '200':
+          description: Code "sent" (written to the server log)
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [sent]
+                properties:
+                  sent: { type: boolean }
+                  demoCode: { type: string, pattern: '^\d{6}$', description: Only with DEV_SHOW_CODES=true }
+        '400': { $ref: '#/components/responses/Error' }
+        '429': { $ref: '#/components/responses/Error' }
+
+  /api/nap-passes/verify:
+    post:
+      tags: [Public]
+      operationId: verifyPhoneCode
+      summary: Check the SMS code and get the NapPass of this phone – new or existing (BR-16)
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [phone, code]
+              properties:
+                phone: { $ref: '#/components/schemas/Phone' }
+                code: { type: string, pattern: '^\d{6}$' }
+      responses:
+        '200':
+          description: The NapPass
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [napPass, existing]
+                properties:
+                  napPass:
+                    type: object
+                    required: [code, phone]
+                    properties:
+                      code: { $ref: '#/components/schemas/NapPassCode' }
+                      phone: { $ref: '#/components/schemas/Phone' }
+                  existing: { type: boolean, description: true = this phone already had a NapPass }
+        '400': { $ref: '#/components/responses/Error' }
+        '429': { $ref: '#/components/responses/Error' }
+
+  /api/nap-passes/{code}/current-session:
+    get:
+      tags: [Public]
+      operationId: lookupNapPass
+      summary: NapPass status + its most important stay (FR-02)
+      description: Unpaid stay first, then a running stay, then the last paid one.
+      security: []
+      parameters:
+        - name: code
+          in: path
+          required: true
+          schema: { $ref: '#/components/schemas/NapPassCode' }
+      responses:
+        '200':
+          description: Found
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [napPass, session]
+                properties:
+                  napPass:
+                    type: object
+                    required: [code, blocked]
+                    properties:
+                      code: { $ref: '#/components/schemas/NapPassCode' }
+                      blocked: { type: boolean, description: Has an unpaid stay (BR-03) }
+                  session:
+                    oneOf:
+                      - $ref: '#/components/schemas/Session'
+                      - type: 'null'
+        '404': { $ref: '#/components/responses/Error' }
+
+  /api/sessions/{id}/price-preview:
+    post:
+      tags: [Public]
+      operationId: previewPayment
+      summary: Price of an unpaid stay with a discount code (BR-09, BR-10)
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/SessionId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                discountCode: { type: [string, 'null'] }
+      responses:
+        '200':
+          description: The stay with the new price
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Session' }
+        '400': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+
+  /api/sessions/{id}/payment:
+    post:
+      tags: [Public]
+      operationId: paySession
+      summary: Pay an unpaid stay by card – format check only (BR-13); 0 CZK needs no card (BR-12)
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/SessionId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                discountCode: { type: [string, 'null'] }
+                card:
+                  oneOf:
+                    - $ref: '#/components/schemas/Card'
+                    - type: 'null'
+      responses:
+        '200':
+          description: Paid
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [session, napPassUnblocked]
+                properties:
+                  session: { $ref: '#/components/schemas/Session' }
+                  napPassUnblocked: { type: boolean }
+        '400': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+
+  # ---------------------------------------------------------------- Auth
+  /api/auth/me:
+    get:
+      tags: [Auth]
+      operationId: getMe
+      summary: The signed-in user
+      responses:
+        '200':
+          description: Signed in
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/User' }
+        '401': { $ref: '#/components/responses/Error' }
+
+  /api/auth/sign-in:
+    post:
+      tags: [Auth]
+      operationId: signIn
+      summary: Sign in – sets the `sid` cookie (FR-06). Rate limited.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string }
+      responses:
+        '200':
+          description: Signed in
+          headers:
+            Set-Cookie: { $ref: '#/components/headers/SetSid' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/User' }
+        '401': { $ref: '#/components/responses/Error' }
+        '429': { $ref: '#/components/responses/Error' }
+
+  /api/auth/sign-out:
+    post:
+      tags: [Auth]
+      operationId: signOut
+      summary: Sign out – deletes the cookie
+      security: []
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+
+  /api/auth/sign-up:
+    post:
+      tags: [Auth]
+      operationId: signUp
+      summary: Create an account with a verified phone (FR-05, BR-16). Rate limited.
+      description: A guest NapPass on the same phone is moved into the account.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, email, password, phone, code]
+              properties:
+                name: { type: string, minLength: 1 }
+                email: { type: string, format: email }
+                password: { type: string, minLength: 8 }
+                phone: { $ref: '#/components/schemas/Phone' }
+                code: { type: string, pattern: '^\d{6}$' }
+      responses:
+        '201':
+          description: Account created and signed in
+          headers:
+            Set-Cookie: { $ref: '#/components/headers/SetSid' }
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [user, napPassMoved]
+                properties:
+                  user: { $ref: '#/components/schemas/User' }
+                  napPassMoved: { type: boolean }
+        '400': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+        '429': { $ref: '#/components/responses/Error' }
+
+  /api/auth/forgot-password:
+    post:
+      tags: [Auth]
+      operationId: requestPasswordReset
+      summary: Send a reset link – same answer whether the account exists or not (FR-07)
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email]
+              properties:
+                email: { type: string, format: email }
+      responses:
+        '200':
+          description: Always the same
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [sent]
+                properties:
+                  sent: { type: boolean }
+                  demoLink: { type: [string, 'null'], description: Only with DEV_SHOW_CODES=true }
+        '429': { $ref: '#/components/responses/Error' }
+
+  /api/auth/reset-password:
+    post:
+      tags: [Auth]
+      operationId: resetPassword
+      summary: Set a new password with the token from the link (valid once, 1 hour)
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token, password]
+              properties:
+                token: { type: string }
+                password: { type: string, minLength: 8 }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '400': { $ref: '#/components/responses/Error' }
+
+  # ---------------------------------------------------------------- Me
+  /api/me/account:
+    get:
+      tags: [Me]
+      operationId: getMyAccount
+      summary: Everything for the account page (FR-10 to FR-13)
+      responses:
+        '200':
+          description: My account
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Account' }
+        '401': { $ref: '#/components/responses/Error' }
+
+  /api/me/isic:
+    put:
+      tags: [Me]
+      operationId: setIsic
+      summary: Add an ISIC number → student status (FR-14, BR-17)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [isic]
+              properties:
+                isic: { type: string, description: 'Letter + 12 digits + letter, spaces allowed' }
+      responses:
+        '200':
+          description: Saved
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  isic: { type: string }
+                  isStudent: { type: boolean }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+    delete:
+      tags: [Me]
+      operationId: removeIsic
+      summary: Remove my ISIC number
+      responses:
+        '200':
+          description: Removed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  isStudent: { type: boolean }
+        '401': { $ref: '#/components/responses/Error' }
+
+  # ---------------------------------------------------------------- Operator
+  /api/operator/pods:
+    get:
+      tags: [Operator]
+      operationId: getPods
+      summary: Live pod map – all locations and pods with running stays (FR-23)
+      responses:
+        '200':
+          description: All pods
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [maxStayMinutes, locations]
+                properties:
+                  maxStayMinutes: { type: integer }
+                  locations:
+                    type: array
+                    items:
+                      type: object
+                      required: [id, name, city, pods]
+                      properties:
+                        id: { type: integer }
+                        name: { type: string }
+                        city: { type: string }
+                        pods:
+                          type: array
+                          items: { $ref: '#/components/schemas/Pod' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+
+  /api/operator/pods/{id}/state:
+    put:
+      tags: [Operator]
+      operationId: setPodState
+      summary: 'Change pod state: cleaning → free, free/cleaning → out_of_order, out_of_order → free (BR-04, BR-05)'
+      parameters:
+        - $ref: '#/components/parameters/PodId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [state]
+              properties:
+                state: { type: string, enum: [free, out_of_order] }
+      responses:
+        '200':
+          description: New state
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Pod' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+
+  /api/operator/pods/{id}/door:
+    post:
+      tags: [Operator]
+      operationId: doorAction
+      summary: Open or close the door by hand – logged (FR-24)
+      parameters:
+        - $ref: '#/components/parameters/PodId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [action]
+              properties:
+                action: { type: string, enum: [open, close] }
+      responses:
+        '200':
+          description: Pod after the action
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Pod' }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+
+  /api/operator/pods/{id}/door-events:
+    get:
+      tags: [Operator]
+      operationId: getDoorEvents
+      summary: Last door actions of a pod
+      parameters:
+        - $ref: '#/components/parameters/PodId'
+      responses:
+        '200':
+          description: Newest first (max. 6)
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/DoorEvent' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+
+  /api/operator/sessions:
+    get:
+      tags: [Operator]
+      operationId: getAllSessions
+      summary: All stays, newest first (FR-22)
+      parameters:
+        - name: locationId
+          in: query
+          schema: { type: integer }
+        - name: status
+          in: query
+          schema: { $ref: '#/components/schemas/SessionStatus' }
+      responses:
+        '200':
+          description: Stays
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Session' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+
+  /api/operator/tariffs:
+    get:
+      tags: [Operator]
+      operationId: getTariffs
+      summary: All tariffs, also inactive ones (FR-20)
+      responses:
+        '200':
+          description: Tariffs
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Tariff' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+    put:
+      tags: [Operator]
+      operationId: saveTariffs
+      summary: Replace the whole tariff list – every quarter hour must have exactly one active tariff
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: array
+              items: { $ref: '#/components/schemas/Tariff' }
+      responses:
+        '200':
+          description: Saved list
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Tariff' }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+
+  /api/operator/settings:
+    get:
+      tags: [Operator]
+      operationId: getSettings
+      summary: Long-stay steps and limits (FR-27)
+      responses:
+        '200':
+          description: Settings
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Settings' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+    put:
+      tags: [Operator]
+      operationId: saveSettings
+      summary: Save long-stay steps and the maximum stay
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [longStaySteps, maxStayMinutes]
+              properties:
+                longStaySteps:
+                  type: array
+                  items: { $ref: '#/components/schemas/LongStayStep' }
+                maxStayMinutes: { type: integer, minimum: 60, maximum: 1440 }
+      responses:
+        '200':
+          description: Saved
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Settings' }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+
+  /api/operator/discounts:
+    get:
+      tags: [Operator]
+      operationId: getDiscounts
+      summary: All discount codes (FR-21)
+      responses:
+        '200':
+          description: Discounts
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Discount' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+    post:
+      tags: [Operator]
+      operationId: createDiscount
+      summary: Create a discount code
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Discount' }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Discount' }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+
+  /api/operator/discounts/{code}:
+    parameters:
+      - name: code
+        in: path
+        required: true
+        schema: { type: string }
+    put:
+      tags: [Operator]
+      operationId: updateDiscount
+      summary: Change a discount code (the code itself may change too)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Discount' }
+      responses:
+        '200':
+          description: Saved
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Discount' }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+    delete:
+      tags: [Operator]
+      operationId: deleteDiscount
+      summary: Delete a discount code (stays that used it keep their price)
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+
+  /api/operator/students:
+    get:
+      tags: [Operator]
+      operationId: getStudents
+      summary: Accounts with an ISIC number (FR-28)
+      responses:
+        '200':
+          description: Students
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  required: [id, name, email, isic]
+                  properties:
+                    id: { type: integer }
+                    name: { type: string }
+                    email: { type: string }
+                    isic: { type: string }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+
+  /api/operator/students/{userId}:
+    delete:
+      tags: [Operator]
+      operationId: removeStudent
+      summary: Remove the student status of an account
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+
+  # ---------------------------------------------------------------- Terminal
+  /api/terminal/pods/{id}:
+    get:
+      tags: [Terminal]
+      operationId: getTerminalPod
+      summary: State of one pod for the terminal screen (FR-30)
+      security:
+        - cookieAuth: []
+        - terminalKey: []
+      parameters:
+        - $ref: '#/components/parameters/PodId'
+      responses:
+        '200':
+          description: Pod
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Pod'
+                  - type: object
+                    required: [maxStayMinutes, reminderMinutes]
+                    properties:
+                      maxStayMinutes: { type: integer }
+                      reminderMinutes: { type: integer }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+
+  /api/terminal/pods/{id}/enter:
+    post:
+      tags: [Terminal]
+      operationId: terminalEnter
+      summary: NapPass scanned at the door – BR-01 decides (FR-31)
+      description: |
+        Opens only if the pod is free, the NapPass is not blocked (BR-03) and has no other running stay.
+        Errors: `nappass_not_found` (404), `pod_not_available`, `nappass_blocked`, `nappass_in_use` (409).
+      security:
+        - cookieAuth: []
+        - terminalKey: []
+      parameters:
+        - $ref: '#/components/parameters/PodId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [napPassCode]
+              properties:
+                napPassCode: { $ref: '#/components/schemas/NapPassCode' }
+      responses:
+        '200':
+          description: Door opens, stay starts, pod is occupied
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DoorResult' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+
+  /api/terminal/pods/{id}/exit:
+    post:
+      tags: [Terminal]
+      operationId: terminalExit
+      summary: '"Leave pod" – the door ALWAYS opens (BR-02); stay ends, price is fixed, pod → cleaning (BR-04)'
+      security:
+        - cookieAuth: []
+        - terminalKey: []
+      parameters:
+        - $ref: '#/components/parameters/PodId'
+      responses:
+        '200':
+          description: Door opens. `session` is null if nobody was inside.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DoorResult' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+
+components:
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: sid
+      description: Signed JWT in an HttpOnly cookie, valid 7 days (ADR-07)
+    terminalKey:
+      type: apiKey
+      in: header
+      name: X-Terminal-Key
+      description: Secret key of the pod terminal hardware (FR-34)
+
+  parameters:
+    SessionId:
+      name: id
+      in: path
+      required: true
+      schema: { type: integer }
+    PodId:
+      name: id
+      in: path
+      required: true
+      schema: { type: integer }
+
+  headers:
+    SetSid:
+      description: '`sid=<jwt>; HttpOnly; SameSite=Lax; Path=/; Max-Age=604800`'
+      schema: { type: string }
+
+  responses:
+    Ok:
+      description: Done
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [ok]
+            properties:
+              ok: { type: boolean }
+    Error:
+      description: Error – the code is translated by the frontend (i18n `errors.<code>`)
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+
+  schemas:
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
+          examples: [nappass_blocked, invalid_credentials, tariffs_gap]
+
+    Phone:
+      type: string
+      pattern: '^\+[1-9]\d{7,14}$'
+      description: E.164 format
+      examples: ['+420777123456']
+
+    NapPassCode:
+      type: string
+      pattern: '^NP-[A-Z0-9]{6}$'
+      examples: [NP-7K3QX9]
+
+    User:
+      type: object
+      required: [id, name, email, role, isStudent]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        email: { type: string, format: email }
+        role: { type: string, enum: [napper, operator] }
+        isStudent: { type: boolean }
+
+    LocationSummary:
+      type: object
+      required: [id, name, city, podsTotal, podsFree]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        city: { type: string }
+        podsTotal: { type: integer }
+        podsFree: { type: integer }
+
+    Tariff:
+      type: object
+      required: [name, pricePerUnitH, startsAt, endsAt]
+      properties:
+        id: { type: [integer, 'null'] }
+        name: { type: string, examples: [day, night] }
+        pricePerUnitH: { type: integer, minimum: 1, description: Price per unit (15 min) in haléře }
+        startsAt: { type: string, pattern: '^\d{2}:\d{2}$', examples: ['06:00'] }
+        endsAt: { type: string, pattern: '^\d{2}:\d{2}$', examples: ['22:00'], description: Smaller than startsAt = over midnight }
+        active: { type: boolean, default: true }
+
+    LongStayStep:
+      type: object
+      required: [fromMinute, percentOff]
+      properties:
+        fromMinute: { type: integer, minimum: 0 }
+        percentOff: { type: integer, minimum: 0, maximum: 90 }
+
+    Pricing:
+      type: object
+      required: [unitMinutes, maxStayMinutes, tariffs, longStaySteps]
+      properties:
+        unitMinutes: { type: integer, examples: [15] }
+        maxStayMinutes: { type: integer, examples: [720] }
+        tariffs:
+          type: array
+          items: { $ref: '#/components/schemas/Tariff' }
+        longStaySteps:
+          type: array
+          items: { $ref: '#/components/schemas/LongStayStep' }
+
+    Settings:
+      type: object
+      required: [unitMinutes, maxStayMinutes, longStaySteps]
+      properties:
+        unitMinutes: { type: integer }
+        maxStayMinutes: { type: integer }
+        longStaySteps:
+          type: array
+          items: { $ref: '#/components/schemas/LongStayStep' }
+
+    Price:
+      type: object
+      description: Result of the price calculation (BR-06 to BR-11)
+      required: [units, basePriceH, longStayOffH, subtotalH, discountOffH, totalH]
+      properties:
+        units: { type: integer, description: Started 15-minute units }
+        basePriceH: { type: integer, description: Day/night tariff total }
+        longStayOffH: { type: integer }
+        subtotalH: { type: integer }
+        discountOffH: { type: integer }
+        totalH: { type: integer, description: Rounded to whole CZK }
+
+    SessionStatus:
+      type: string
+      enum: [open, unpaid, paid, free]
+      description: open = still inside
+
+    Session:
+      type: object
+      required: [id, napPassCode, podId, location, pod, startedAt, endedAt, minutes, overstay, status, price]
+      properties:
+        id: { type: integer }
+        napPassCode: { $ref: '#/components/schemas/NapPassCode' }
+        podId: { type: integer }
+        location: { type: string }
+        pod: { type: string, examples: [P3] }
+        startedAt: { type: string, format: date-time }
+        endedAt: { type: [string, 'null'], format: date-time }
+        minutes: { type: integer }
+        overstay: { type: boolean, description: Still inside longer than the maximum stay (BR-14) }
+        status: { $ref: '#/components/schemas/SessionStatus' }
+        paidAt: { type: [string, 'null'], format: date-time }
+        discountCode: { type: [string, 'null'] }
+        price: { $ref: '#/components/schemas/Price' }
+
+    Pod:
+      type: object
+      required: [id, label, state, door, stateChangedAt, locationId, locationName, session]
+      properties:
+        id: { type: integer }
+        label: { type: string }
+        state: { type: string, enum: [free, occupied, cleaning, out_of_order] }
+        door: { type: string, enum: [open, closed] }
+        stateChangedAt: { type: string, format: date-time }
+        locationId: { type: integer }
+        locationName: { type: string }
+        session:
+          oneOf:
+            - $ref: '#/components/schemas/Session'
+            - type: 'null'
+
+    DoorEvent:
+      type: object
+      required: [id, podId, action, reason, at]
+      properties:
+        id: { type: integer }
+        podId: { type: integer }
+        action: { type: string, enum: [open, close] }
+        reason: { type: string, enum: [entry, exit, manual] }
+        by: { type: [string, 'null'], description: Operator name for manual actions }
+        at: { type: string, format: date-time }
+
+    DoorResult:
+      type: object
+      required: [door, session]
+      properties:
+        door: { type: string, enum: [open] }
+        session:
+          oneOf:
+            - $ref: '#/components/schemas/Session'
+            - type: 'null'
+
+    Discount:
+      type: object
+      required: [code, type, value, audience]
+      properties:
+        code: { type: string, pattern: '^[A-Z0-9]{3,20}$' }
+        type: { type: string, enum: [percent, fixed] }
+        value: { type: integer, minimum: 1, description: Percent (1–100) or haléře }
+        audience: { type: string, enum: [public, students, assigned] }
+        assignedEmails:
+          type: array
+          items: { type: string, format: email }
+          description: Only for audience = assigned
+        oncePerNapPass: { type: boolean, default: false }
+        active: { type: boolean, default: true }
+        validUntil: { type: [string, 'null'], format: date }
+
+    Card:
+      type: object
+      required: [number, expiry, cvc]
+      description: Only the format is checked; only the last 4 digits are stored (BR-13)
+      properties:
+        number: { type: string, examples: ['4111 1111 1111 1111'] }
+        expiry: { type: string, pattern: '^\d{2}/\d{2}$', examples: ['12/30'] }
+        cvc: { type: string, pattern: '^\d{3}$' }
+
+    Account:
+      type: object
+      required: [user, napPass, discounts, sessions]
+      properties:
+        user:
+          allOf:
+            - $ref: '#/components/schemas/User'
+            - type: object
+              properties:
+                isic: { type: [string, 'null'] }
+        napPass:
+          oneOf:
+            - type: object
+              required: [code, phone, blocked]
+              properties:
+                code: { $ref: '#/components/schemas/NapPassCode' }
+                phone: { $ref: '#/components/schemas/Phone' }
+                blocked: { type: boolean }
+            - type: 'null'
+        discounts:
+          type: array
+          items:
+            type: object
+            required: [code, type, value, audience, used]
+            properties:
+              code: { type: string }
+              type: { type: string, enum: [percent, fixed] }
+              value: { type: integer }
+              audience: { type: string, enum: [public, students, assigned] }
+              used: { type: boolean }
+        sessions:
+          type: array
+          items: { $ref: '#/components/schemas/Session' }
+
+security:
+  - cookieAuth: []

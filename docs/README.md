@@ -13,8 +13,9 @@ Brno hlavní nádraží and a university campus.
 | 3 | Docker skeleton that starts | [../docker/](../docker/compose.yaml), [../src/](../src/), [../README.md](../README.md) | ✅ done |
 | 4a | Data model | [04a_data_model.md](04a_data_model.md), [erd_diagram.puml](erd_diagram.puml) | ✅ done |
 | 4b | UI design | [04b_ui_design.md](04b_ui_design.md) | ✅ done |
-| 4c | Frontend with mock API | [../src/fe/](../src/fe/) – see the table below | 🟡 in progress |
-| 5 | API contract, database, backend, tests | – | ⏳ |
+| 4c | Frontend with mock API | [../src/fe/](../src/fe/) – see the table below | ✅ done |
+| 5a | API contract (OpenAPI 3.1) | [openapi.yaml](openapi.yaml) – 30 paths, 35 operations | 🟡 review |
+| 5b–5e | Database, backend, tests, switch frontend to the real API | – | ⏳ |
 | ⭐ | Bonus: reservations (D-07) | [01_requirements.md](01_requirements.md) FR-40 to FR-43 | ⏳ after step 5 |
 | 6 | Presentation material | – | ⏳ |
 
@@ -29,7 +30,7 @@ Brno hlavní nádraží and a university campus.
 | `sign_up` / `sign_in` / `forgot_password` / `reset_password` | FR-05 to FR-07 | ✅ |
 | `account.html` – NapPass, ISIC, discounts, history | FR-10 to FR-14 | ✅ |
 | `dashboard.html` – live map, stays, prices, discounts, students | FR-20 to FR-28 | ✅ |
-| `terminal.html` – virtual pod terminal | FR-30 to FR-34 | ⏳ next |
+| `terminal.html` – virtual pod terminal (QR scan with the camera via jsQR) | FR-30 to FR-34, BR-01 to BR-04 | ✅ |
 
 Price calculation tests: [../src/fe/js/pricing.test.js](../src/fe/js/pricing.test.js) (7 tests, all passing).
 

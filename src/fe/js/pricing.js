@@ -10,7 +10,7 @@ const pragueTime = new Intl.DateTimeFormat('en-GB', {
 });
 
 /** Date → minutes since midnight in Prague, e.g. 22:05 → 1325 */
-function pragueMinuteOfDay(date) {
+export function pragueMinuteOfDay(date) {
   const [h, m] = pragueTime.format(date).split(':').map(Number);
   return h * 60 + m;
 }

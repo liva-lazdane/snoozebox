@@ -20,7 +20,7 @@ Student project. Full documentation: [docs/](docs/README.md)
 | **Napper** (account) | My NapPass, student status (ISIC), my discounts, history of stays | `account.html` |
 | **Operator** | Live pod map with overstay alerts, mark clean / out of order, open/close door | `dashboard.html` |
 | | All stays, tariffs, long-stay steps, max. stay, discount codes, students | `dashboard.html` |
-| **Pod terminal** | Scan NapPass → door opens, leave → price is calculated *(coming next)* | `terminal.html` |
+| **Pod terminal** (simulated, operator only) | Scan NapPass with the camera → door opens; leave → price, pod goes to cleaning | `terminal.html` |
 
 All pages are in **Czech and English** (switch CZ · EN in the header) and work on phones.
 
@@ -71,6 +71,11 @@ Useful addresses:
   `WELCOME10` (−10 %, only for Tereza), `LETO2025` (expired)
 - Password reset: no real e-mail – the page shows the link instead
 
+**Pod terminal:** sign in as the operator and open http://localhost:8080/terminal.html
+(or click a pod on the dashboard → *"Otevřít terminál této kabiny"*). Choose a free pod, then hold a
+NapPass QR code (e.g. on your phone) in front of the webcam – or type the code.
+The camera works only on `localhost` or HTTPS (browser rule).
+
 **Reset the demo:** all changes are saved in your browser. Click *"Obnovit ukázková data"*
 on the pay page or on the dashboard to get the original demo data back.
 
@@ -108,4 +113,5 @@ Expected result: `pass 7`, `fail 0`.
 
 ## Tech stack
 Plain HTML / CSS / JavaScript (no framework, Web Components) · Node.js + Express ·
-PostgreSQL · nginx · Docker Compose · fonts Fraunces + Figtree (OFL) · QR codes: qrcode-generator (MIT)
+PostgreSQL · nginx · Docker Compose · fonts Fraunces + Figtree (OFL) · QR codes: qrcode-generator (MIT),
+QR scanning: jsQR (Apache-2.0)
