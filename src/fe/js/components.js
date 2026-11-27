@@ -1,7 +1,11 @@
 // Shared page parts as Web Components (ADR-03).
 // They use the normal page CSS (no Shadow DOM) so style.css applies.
 import { t, getLang, setLang } from './i18n.js';
-import { isMock } from './api.js';
+import { api, isMock } from './api.js';
+
+/** The signed-in user (or null). Loaded once per page in defineComponents(). */
+let currentUser = null;
+export const getCurrentUser = () => currentUser;
 import qrcode from '../vendor/qrcode-generator/qrcode.js';
 
 /**
@@ -34,7 +38,8 @@ class SbHeader extends HTMLElement {
           <nav class="site-nav" aria-label="${t('nav.label')}">
             ${link('prices.html', 'nav.prices')}
             ${link('pay.html', 'nav.pay')}
-            ${link('sign_in.html', 'nav.signIn')}
+            ${currentUser?.role === 'operator' ? link('dashboard.html', 'nav.dashboard') : ''}
+            ${currentUser ? link('account.html', 'nav.account') : link('sign_in.html', 'nav.signIn')}
             <div class="lang-switch" role="group" aria-label="${t('nav.language')}">
               <button type="button" data-lang="cs" aria-pressed="${lang === 'cs'}">CZ</button>
               <button type="button" data-lang="en" aria-pressed="${lang === 'en'}">EN</button>
@@ -94,8 +99,12 @@ class SbQr extends HTMLElement {
   }
 }
 
-/** Call once per page, AFTER initI18n(), so the components can use translations. */
-export function defineComponents() {
+/**
+ * Call once per page, AFTER initI18n(), so the components can use translations.
+ * Also finds out who is signed in (the header needs it).
+ */
+export async function defineComponents() {
+  try { currentUser = await api.getMe(); } catch { currentUser = null; }
   customElements.define('sb-header', SbHeader);
   customElements.define('sb-footer', SbFooter);
   customElements.define('sb-mark', SbMark);

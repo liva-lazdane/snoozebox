@@ -8,7 +8,7 @@ const REFRESH_MS = 30_000;   // reload free pods every 30 s
 const RESEND_SECONDS = 45;   // wait before "send code again"
 
 await initI18n();
-defineComponents();
+await defineComponents();
 document.title = t('home.pageTitle');
 
 const $ = (id) => document.getElementById(id);

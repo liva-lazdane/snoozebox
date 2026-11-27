@@ -33,14 +33,25 @@ export const pricing = {
 export const discounts = [
   { code: 'STUDENT20', type: 'percent', value: 20, audience: 'students', oncePerNapPass: false, active: true, validUntil: null },
   { code: 'FIRSTNAP',  type: 'fixed', value: 5000, audience: 'public',   oncePerNapPass: true,  active: true, validUntil: null },
+  { code: 'WELCOME10', type: 'percent', value: 10, audience: 'assigned', oncePerNapPass: false, active: true, validUntil: null, assignedTo: [1] },
   { code: 'LETO2025',  type: 'percent', value: 10, audience: 'public',   oncePerNapPass: false, active: true, validUntil: '2025-08-31' },
+];
+
+/**
+ * Demo accounts (same as in docs/04a_data_model.md), password 123456.
+ * ⚠ Only in the mock are passwords kept as plain text – the real backend stores scrypt hashes.
+ */
+export const demoUsers = [
+  { id: 1, name: 'Tereza Nováková', email: 'napper@snoozebox.local', password: '123456', role: 'napper', isic: 'S420123456789A' },
+  { id: 2, name: 'Martina Dvořáková', email: 'operator@snoozebox.local', password: '123456', role: 'operator', isic: null },
 ];
 
 /** Demo NapPasses (in addition to the ones you create on the home page) */
 export const demoNapPasses = [
-  { code: 'NP-DEMO01', phone: '+420777111222', isStudent: true },   // napper@snoozebox.local (student)
-  { code: 'NP-GUEST2', phone: '+420603555444', isStudent: false },  // guest, currently inside a pod
-  { code: 'NP-PAID03', phone: '+421905333222', isStudent: false },  // guest, everything paid
+  { code: 'NP-DEMO01', phone: '+420777111222', userId: 1 },     // Tereza (student)
+  { code: 'NP-GUEST2', phone: '+420603555444', userId: null },  // guest, currently inside a pod
+  { code: 'NP-PAID03', phone: '+421905333222', userId: null },  // guest, everything paid
+  { code: 'NP-OPER04', phone: '+420777999000', userId: 2 },     // Martina (operator)
 ];
 
 // ---- Demo stays, placed relative to "today" so the dates always look fresh ----
@@ -60,6 +71,13 @@ export function demoSessions() {
     { id: 103, napPassCode: 'NP-PAID03', location: 'Letiště Václava Havla – Terminál 1', pod: 'P2',
       startedAt: pragueAt(-2, '14:00'), endedAt: pragueAt(-2, '14:40'), status: 'paid',
       paidAt: pragueAt(-2, '14:45') },
+    // Tereza's older stays (history on the account page)
+    { id: 104, napPassCode: 'NP-DEMO01', location: 'Univerzitní kampus', pod: 'P2',
+      startedAt: pragueAt(-4, '12:10'), endedAt: pragueAt(-4, '12:45'), status: 'paid',
+      paidAt: pragueAt(-4, '12:50'), discountCode: 'STUDENT20' },
+    { id: 105, napPassCode: 'NP-DEMO01', location: 'Brno hlavní nádraží', pod: 'P1',
+      startedAt: pragueAt(-9, '06:30'), endedAt: pragueAt(-9, '07:50'), status: 'paid',
+      paidAt: pragueAt(-9, '08:02') },
   ];
 }
 

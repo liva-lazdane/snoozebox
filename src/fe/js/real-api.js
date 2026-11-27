@@ -39,6 +39,52 @@ export function verifyPhoneCode(phone, code) {
   return request('POST', '/api/nap-passes/verify', { phone, code });
 }
 
+// ---- Accounts ----
+
+/** The signed-in user, or null. */
+export async function getMe() {
+  try {
+    return await request('GET', '/api/auth/me');
+  } catch (err) {
+    if (err.status === 401) return null;
+    throw err;
+  }
+}
+
+export function signIn(email, password) {
+  return request('POST', '/api/auth/sign-in', { email, password });
+}
+
+export function signOut() {
+  return request('POST', '/api/auth/sign-out');
+}
+
+export function signUp(data) {
+  return request('POST', '/api/auth/sign-up', data);
+}
+
+export function requestPasswordReset(email) {
+  return request('POST', '/api/auth/forgot-password', { email });
+}
+
+export function resetPassword(token, password) {
+  return request('POST', '/api/auth/reset-password', { token, password });
+}
+
+export function getMyAccount() {
+  return request('GET', '/api/me/account');
+}
+
+export function setIsic(isic) {
+  return request('PUT', '/api/me/isic', { isic });
+}
+
+export function removeIsic() {
+  return request('DELETE', '/api/me/isic');
+}
+
+// ---- Stays & payment ----
+
 /** NapPass status + its most important stay (FR-02). */
 export function lookupNapPass(code) {
   return request('GET', `/api/nap-passes/${encodeURIComponent(code)}/current-session`);

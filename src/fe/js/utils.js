@@ -1,5 +1,36 @@
 // Small helpers used by many pages.
-import { getLang } from './i18n.js';
+import { getLang, t } from './i18n.js';
+
+/** API error → friendly text from i18n "errors.<code>" (or a general message) */
+export function errorMessage(err) {
+  const key = `errors.${err?.code}`;
+  const text = t(key);
+  return text === key ? t('errors.unknown') : text;
+}
+
+/** Adds a "Show / Hide" button to every <div class="pw-wrap"> with a password input inside. */
+export function enhancePasswordFields(root = document) {
+  root.querySelectorAll('.pw-wrap').forEach((wrap) => {
+    const input = wrap.querySelector('input');
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'pw-toggle';
+    btn.textContent = t('auth.show');
+    btn.setAttribute('aria-controls', input.id);
+    btn.addEventListener('click', () => {
+      const show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      btn.textContent = show ? t('auth.hide') : t('auth.show');
+    });
+    wrap.append(btn);
+  });
+}
+
+/** Only allow redirects to our own pages (e.g. ?next=account.html), never to other websites. */
+export function safeNext(fallback) {
+  const next = new URLSearchParams(location.search).get('next');
+  return next && /^[a-z_]+\.html(\?[\w=&-]*)?$/.test(next) ? next : fallback;
+}
 
 /** 5000 haléřů → "50 Kč" (cs) or "50 CZK" (en). Prices are always whole CZK (BR-11). */
 export function formatCZK(halere) {

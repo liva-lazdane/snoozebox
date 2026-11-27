@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SnoozeBox</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <script type="module" src="js/pages/sign_in.js"></script>
+</head>
+<body>
+  <sb-header></sb-header>
+
+  <main class="auth">
+    <aside class="auth-art" aria-hidden="true">
+      <div class="auth-moon"></div>
+      <h2><span data-i18n="auth.inArtLead"></span> <em data-i18n="auth.inArtAccent"></em></h2>
+      <p data-i18n="auth.inArtText"></p>
+    </aside>
+
+    <section class="auth-card">
+      <h1 data-i18n="auth.signInTitle"></h1>
+      <p class="lead" data-i18n="auth.signInLead"></p>
+      <p class="notice" id="flash" hidden></p>
+
+      <form id="sign-in-form" novalidate>
+        <p class="form-error" id="form-error" role="alert"></p>
+        <div class="field">
+          <label for="email" data-i18n="auth.email"></label>
+          <input id="email" type="email" autocomplete="email" required>
+        </div>
+        <div class="field">
+          <label for="password" data-i18n="auth.password"></label>
+          <div class="pw-wrap"><input id="password" type="password" autocomplete="current-password" required></div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block" data-i18n="auth.signInButton"></button>
+      </form>
+
+      <div class="auth-links">
+        <a href="forgot_password.html" data-i18n="auth.forgotLink"></a>
+        <a href="sign_up.html" data-i18n="auth.noAccount"></a>
+      </div>
+
+      <div class="demo-accounts" id="demo-accounts" hidden>
+        <p data-i18n="auth.demoAccounts"></p>
+        <button type="button" class="btn-link" data-email="napper@snoozebox.local">napper@snoozebox.local</button> – <span data-i18n="auth.demoNapper"></span><br>
+        <button type="button" class="btn-link" data-email="operator@snoozebox.local">operator@snoozebox.local</button> – <span data-i18n="auth.demoOperator"></span><br>
+        <span class="muted" data-i18n="auth.demoPassword"></span>
+      </div>
+    </section>
+  </main>
+
+  <sb-footer></sb-footer>
+</body>
+</html>

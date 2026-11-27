@@ -5,7 +5,7 @@ import { api, isMock } from '../api.js';
 import { formatCZK, formatTime, formatDate, formatDuration, getQueryParam, showToast, storage } from '../utils.js';
 
 await initI18n();
-defineComponents();
+await defineComponents();
 document.title = t('pay.pageTitle');
 
 const $ = (id) => document.getElementById(id);

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SnoozeBox</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <script type="module" src="js/pages/account.js"></script>
+</head>
+<body>
+  <sb-header></sb-header>
+
+  <section class="page-hero">
+    <div class="inner hero-actions-row">
+      <div>
+        <p class="eyebrow" data-i18n="account.kicker"></p>
+        <h1><span data-i18n="account.hello"></span> <em id="hello-name"></em></h1>
+        <p id="hello-email"></p>
+      </div>
+      <div class="row on-ink">
+        <a class="btn btn-secondary" href="dashboard.html" id="dashboard-link" data-i18n="account.toDashboard" hidden></a>
+        <button type="button" class="btn btn-secondary" id="sign-out" data-i18n="account.signOut"></button>
+      </div>
+    </div>
+    <svg class="horizon" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 60V34c200-22 420-30 700-14s520 18 740-6v46z" fill="#fbf6ec"/>
+    </svg>
+  </section>
+
+  <main class="page-main">
+    <div class="account-layout">
+      <div class="account-col">
+        <!-- My NapPass (FR-10) -->
+        <article class="ticket-card" aria-labelledby="np-title">
+          <div class="ticket-head">
+            <sb-mark></sb-mark>
+            <div>
+              <div class="ticket-kind" data-i18n="account.napPassKind"></div>
+              <div class="ticket-title" id="np-title" data-i18n="account.napPassTitle"></div>
+            </div>
+          </div>
+          <div class="ticket-body">
+            <sb-qr id="np-qr"></sb-qr>
+            <p class="nappass-code" id="np-code"></p>
+            <p class="muted small center" id="np-phone"></p>
+            <p class="np-status" id="np-status" role="status"></p>
+            <a class="btn btn-primary btn-block" id="np-pay" href="pay.html" style="margin-top:14px" data-i18n="account.payNow" hidden></a>
+          </div>
+        </article>
+
+        <!-- Student status / ISIC (FR-14, BR-17) -->
+        <section class="card" aria-labelledby="isic-title">
+          <h2 id="isic-title" style="font-size:1.4rem" data-i18n="account.studentTitle"></h2>
+          <div id="student-yes" class="student-yes" hidden>
+            <span class="badge badge-free" data-i18n="account.studentBadge"></span>
+            <span class="muted" id="isic-masked" style="font-family:var(--font-mono)"></span>
+            <button type="button" class="btn-link small" id="isic-remove" data-i18n="account.isicRemove"></button>
+          </div>
+          <form id="isic-form" novalidate hidden>
+            <p class="muted" data-i18n="account.studentText"></p>
+            <div class="discount-row" style="margin-top:0">
+              <div class="field">
+                <label for="isic" data-i18n="account.isicLabel"></label>
+                <input id="isic" autocomplete="off" spellcheck="false" placeholder="S 420 123 456 789 A" aria-describedby="isic-hint isic-error">
+                <span class="hint" id="isic-hint" data-i18n="account.isicHint"></span>
+              </div>
+              <button type="submit" class="btn btn-secondary" style="margin-bottom:26px" data-i18n="account.isicSave"></button>
+            </div>
+            <p class="form-error" id="isic-error" role="alert" style="margin:8px 0 0"></p>
+          </form>
+        </section>
+      </div>
+
+      <div class="account-col">
+        <!-- My discounts (FR-12) -->
+        <section class="card" aria-labelledby="disc-title">
+          <h2 id="disc-title" style="font-size:1.4rem" data-i18n="account.discountsTitle"></h2>
+          <ul class="discount-list" id="discount-list"></ul>
+        </section>
+
+        <!-- History (FR-11, FR-13) -->
+        <section class="card" aria-labelledby="hist-title">
+          <h2 id="hist-title" style="font-size:1.4rem" data-i18n="account.historyTitle"></h2>
+          <ul class="history" id="history"></ul>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <sb-footer></sb-footer>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SnoozeBox</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <script type="module" src="js/pages/sign_up.js"></script>
+</head>
+<body>
+  <sb-header></sb-header>
+
+  <main class="auth">
+    <aside class="auth-art" aria-hidden="true">
+      <div class="auth-moon"></div>
+      <h2><span data-i18n="auth.upArtLead"></span> <em data-i18n="auth.upArtAccent"></em></h2>
+      <p data-i18n="auth.upArtText"></p>
+    </aside>
+
+    <section class="auth-card">
+      <h1 data-i18n="auth.signUpTitle"></h1>
+      <p class="lead" data-i18n="auth.signUpLead"></p>
+
+      <form id="sign-up-form" novalidate>
+        <p class="form-error" id="form-error" role="alert"></p>
+        <div class="field">
+          <label for="name" data-i18n="auth.name"></label>
+          <input id="name" autocomplete="name" required>
+        </div>
+        <div class="field">
+          <label for="email" data-i18n="auth.email"></label>
+          <input id="email" type="email" autocomplete="email" required>
+        </div>
+        <div class="field">
+          <label for="password" data-i18n="auth.password"></label>
+          <div class="pw-wrap"><input id="password" type="password" autocomplete="new-password" minlength="8" required aria-describedby="pw-hint"></div>
+          <span class="hint" id="pw-hint" data-i18n="auth.passwordHint"></span>
+        </div>
+        <div class="field">
+          <label for="phone" data-i18n="napPass.phoneLabel"></label>
+          <div class="phone-row">
+            <input id="phone" type="tel" inputmode="tel" autocomplete="tel" value="+420 " aria-describedby="phone-hint">
+            <button type="button" class="btn btn-secondary" id="send-code" data-i18n="napPass.sendCode"></button>
+          </div>
+          <span class="hint" id="phone-hint" data-i18n="auth.phoneHint"></span>
+        </div>
+        <div id="code-block" hidden>
+          <p class="notice" id="demo-code" hidden></p>
+          <div class="field">
+            <label for="code" data-i18n="napPass.codeLabel"></label>
+            <input id="code" class="code-input" inputmode="numeric" autocomplete="one-time-code" maxlength="6">
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block" data-i18n="auth.signUpButton"></button>
+      </form>
+
+      <div class="auth-links">
+        <a href="sign_in.html" data-i18n="auth.haveAccount"></a>
+      </div>
+    </section>
+  </main>
+
+  <sb-footer></sb-footer>
+</body>
+</html>

@@ -138,6 +138,10 @@ img, svg { max-width: 100%; }
 }
 .site-nav a:hover { border-bottom-color: var(--moon); }
 .site-nav a[aria-current="page"] { border-bottom-color: var(--moon); }
+@media (max-width: 520px) {
+  .site-nav { gap: 8px 16px; }
+  .site-nav a { font-size: 0.92rem; }
+}
 
 .lang-switch {
   display: flex; padding: 3px; border-radius: 999px;
@@ -211,6 +215,7 @@ img, svg { max-width: 100%; }
 .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: calc(var(--space) * 2); }
 .field label { font-weight: 700; font-size: 0.95rem; }
 .field input, .field select {
+  min-width: 0;   /* lets inputs shrink on narrow phones */
   font: inherit; min-height: 52px; padding: 0 16px;
   border: 2px solid var(--line); border-radius: var(--radius);
   background: var(--paper); color: var(--text);

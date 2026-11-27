@@ -6,7 +6,7 @@ import { calculatePrice } from '../pricing.js';
 import { formatCZK, formatDuration } from '../utils.js';
 
 await initI18n();
-defineComponents();
+await defineComponents();
 document.title = t('prices.pageTitle');
 
 const $ = (id) => document.getElementById(id);
