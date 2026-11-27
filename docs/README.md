@@ -13,9 +13,31 @@ Brno hlavní nádraží and a university campus.
 | 3 | Docker skeleton that starts | [../docker/](../docker/compose.yaml), [../src/](../src/), [../README.md](../README.md) | ✅ done |
 | 4a | Data model | [04a_data_model.md](04a_data_model.md), [erd_diagram.puml](erd_diagram.puml) | ✅ done |
 | 4b | UI design | [04b_ui_design.md](04b_ui_design.md) | ✅ done |
-| 4c | Frontend with mock API | [../src/fe/](../src/fe/) – basics + home ✅, prices + pay ✅, account/dashboard/terminal ⏳ | 🟡 in progress |
-| 5 | API contract, database, backend, tests, virtual pod terminal | – | ⏳ |
+| 4c | Frontend with mock API | [../src/fe/](../src/fe/) – see the table below | 🟡 in progress |
+| 5 | API contract, database, backend, tests | – | ⏳ |
+| ⭐ | Bonus: reservations (D-07) | [01_requirements.md](01_requirements.md) FR-40 to FR-43 | ⏳ after step 5 |
 | 6 | Presentation material | – | ⏳ |
+
+### Step 4c – pages
+
+| Page | Requirements | Status |
+|---|---|---|
+| Shared basics: design, header/footer, CZ/EN, mock API | NFR-03, NFR-04, ADR-04 | ✅ |
+| `home.html` – NapPass, free pods board | FR-01, FR-04 | ✅ |
+| `prices.html` – price list + calculator | FR-09, BR-06 to BR-08 | ✅ |
+| `pay.html` – look up + pay a stay | FR-02, FR-03, BR-09 to BR-13 | ✅ |
+| `sign_up` / `sign_in` / `forgot_password` / `reset_password` | FR-05 to FR-07 | ✅ |
+| `account.html` – NapPass, ISIC, discounts, history | FR-10 to FR-14 | ✅ |
+| `dashboard.html` – live map, stays, prices, discounts, students | FR-20 to FR-28 | ✅ |
+| `terminal.html` – virtual pod terminal | FR-30 to FR-34 | ⏳ next |
+
+Price calculation tests: [../src/fe/js/pricing.test.js](../src/fe/js/pricing.test.js) (7 tests, all passing).
+
+## Changes during the project
+Important decisions and changes are logged so the process can be presented:
+- Decisions log D-01 to D-07 in [01_requirements.md](01_requirements.md), section 12
+  (12 h max stay, long-stay discount, ISIC, one NapPass per phone, Czech market, no cooldown, reservations as bonus).
+- Design v2 ("night travel" theme) after feedback that v1 looked too generic – see [04b_ui_design.md](04b_ui_design.md).
 
 ## How to view the PlantUML diagrams
 
