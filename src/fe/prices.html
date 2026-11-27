@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SnoozeBox</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <script type="module" src="js/pages/prices.js"></script>
+</head>
+<body>
+  <sb-header></sb-header>
+
+  <section class="page-hero">
+    <div class="inner">
+      <p class="eyebrow" data-i18n="prices.kicker"></p>
+      <h1><span data-i18n="prices.titleLead"></span> <em data-i18n="prices.titleAccent"></em></h1>
+      <p data-i18n="prices.subtitle"></p>
+    </div>
+    <svg class="horizon" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 60V34c200-22 420-30 700-14s520 18 740-6v46z" fill="#fbf6ec"/>
+    </svg>
+  </section>
+
+  <main class="page-main">
+    <!-- Day / night tariffs (BR-07) -->
+    <section class="section tariffs" id="tariffs" aria-label="Tariffs"></section>
+
+    <!-- Long-stay discount (BR-08) -->
+    <section class="section" aria-labelledby="long-title">
+      <p class="eyebrow" data-i18n="prices.longKicker"></p>
+      <h2 id="long-title" data-i18n="prices.longTitle"></h2>
+      <p class="muted" data-i18n="prices.longText"></p>
+      <div class="stay-bar" id="stay-bar"></div>
+      <div class="stay-axis" id="stay-axis"></div>
+      <div class="table-wrap">
+        <table class="price-table">
+          <thead>
+            <tr>
+              <th scope="col" data-i18n="prices.colPart"></th>
+              <th scope="col" data-i18n="prices.colDiscount"></th>
+              <th scope="col" class="num" data-i18n="prices.colDay"></th>
+              <th scope="col" class="num" data-i18n="prices.colNight"></th>
+            </tr>
+          </thead>
+          <tbody id="steps-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Calculator (FR-09) -->
+    <section class="section" aria-labelledby="calc-title">
+      <p class="eyebrow" data-i18n="prices.calcKicker"></p>
+      <h2 id="calc-title" data-i18n="prices.calcTitle"></h2>
+      <div class="card calc">
+        <form class="calc-input" id="calc-form">
+          <div class="calc-times">
+            <div class="field">
+              <label for="calc-from" data-i18n="prices.from"></label>
+              <input id="calc-from" type="time" value="22:00" step="300">
+            </div>
+            <div class="field">
+              <label for="calc-to" data-i18n="prices.to"></label>
+              <input id="calc-to" type="time" value="08:00" step="300">
+            </div>
+          </div>
+          <p class="hint muted small" data-i18n="prices.nextDayHint"></p>
+          <label class="check"><input type="checkbox" id="calc-student"> <span data-i18n="prices.student"></span></label>
+          <div class="row" style="margin-top:20px">
+            <button type="button" class="btn btn-secondary" data-preset="14:00-14:40" data-i18n="prices.presetNap"></button>
+            <button type="button" class="btn btn-secondary" data-preset="22:00-08:00" data-i18n="prices.presetNight"></button>
+          </div>
+        </form>
+        <div class="calc-result" aria-live="polite">
+          <p class="eyebrow" style="color:var(--on-ink-muted)" data-i18n="prices.youPay"></p>
+          <p class="calc-total" id="calc-total">–</p>
+          <p class="calc-meta" id="calc-meta"></p>
+          <ul class="lines calc-lines" id="calc-lines"></ul>
+          <p class="calc-compare" id="calc-compare" hidden></p>
+          <p class="calc-warn" id="calc-warn" hidden></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Rules & discount codes -->
+    <section class="section" aria-labelledby="rules-title">
+      <p class="eyebrow" data-i18n="prices.rulesKicker"></p>
+      <h2 id="rules-title" data-i18n="prices.rulesTitle"></h2>
+      <ul class="rules">
+        <li><strong data-i18n="prices.rule1Title"></strong><p data-i18n="prices.rule1"></p></li>
+        <li><strong data-i18n="prices.rule2Title"></strong><p data-i18n="prices.rule2"></p></li>
+        <li><strong data-i18n="prices.rule3Title"></strong><p data-i18n="prices.rule3"></p></li>
+        <li><strong data-i18n="prices.rule4Title"></strong><p data-i18n="prices.rule4"></p></li>
+        <li><span class="code-chip">STUDENT20</span><p data-i18n="prices.codeStudent"></p></li>
+        <li><span class="code-chip">FIRSTNAP</span><p data-i18n="prices.codeFirst"></p></li>
+      </ul>
+    </section>
+  </main>
+
+  <sb-footer></sb-footer>
+</body>
+</html>

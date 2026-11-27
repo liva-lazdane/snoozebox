@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SnoozeBox</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <script type="module" src="js/pages/pay.js"></script>
+</head>
+<body>
+  <sb-header></sb-header>
+
+  <section class="page-hero">
+    <div class="inner">
+      <p class="eyebrow" data-i18n="pay.kicker"></p>
+      <h1><span data-i18n="pay.titleLead"></span> <em data-i18n="pay.titleAccent"></em></h1>
+      <p data-i18n="pay.subtitle"></p>
+    </div>
+    <svg class="horizon" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 60V34c200-22 420-30 700-14s520 18 740-6v46z" fill="#fbf6ec"/>
+    </svg>
+  </section>
+
+  <main class="page-main">
+    <div class="pay-layout">
+      <!-- 1. Look up by NapPass code (FR-02) -->
+      <section class="card lookup-card" aria-labelledby="lookup-title">
+        <h2 id="lookup-title" data-i18n="pay.lookupTitle"></h2>
+        <form id="lookup-form" novalidate>
+          <div class="lookup-row">
+            <div class="field">
+              <label for="nappass-code" data-i18n="pay.codeLabel"></label>
+              <input id="nappass-code" name="code" autocomplete="off" spellcheck="false"
+                     placeholder="NP-XXXXXX" aria-describedby="lookup-error">
+            </div>
+            <button type="submit" class="btn btn-primary" data-i18n="pay.find"></button>
+          </div>
+          <p class="error" id="lookup-error" role="alert" style="color:var(--alert);font-weight:700;margin:10px 0 0"></p>
+        </form>
+        <div id="demo-codes" hidden>
+          <p class="muted small" style="margin:18px 0 0" data-i18n="pay.demoTitle"></p>
+          <ul class="demo-list">
+            <li><button type="button" class="btn-link" data-demo="NP-DEMO01">NP-DEMO01</button> – <span data-i18n="pay.demoUnpaid"></span></li>
+            <li><button type="button" class="btn-link" data-demo="NP-GUEST2">NP-GUEST2</button> – <span data-i18n="pay.demoInside"></span></li>
+            <li><button type="button" class="btn-link" data-demo="NP-PAID03">NP-PAID03</button> – <span data-i18n="pay.demoPaid"></span></li>
+          </ul>
+          <button type="button" class="btn-link small muted" id="demo-reset" style="margin-top:10px" data-i18n="pay.demoReset"></button>
+        </div>
+      </section>
+
+      <!-- 2. Result: the stay as a receipt ticket -->
+      <section id="result" aria-live="polite"></section>
+    </div>
+  </main>
+
+  <sb-footer></sb-footer>
+
+  <!-- Template for the receipt ticket, filled by pay.js -->
+  <template id="receipt-template">
+    <article class="ticket-card">
+      <div class="ticket-head">
+        <sb-mark></sb-mark>
+        <div>
+          <div class="ticket-kind" data-i18n="pay.receiptKind"></div>
+          <div class="ticket-title" data-field="location"></div>
+        </div>
+        <div class="ticket-sub" data-field="sub"></div>
+      </div>
+      <div class="ticket-body">
+        <div data-field="stamp"></div>
+        <div data-field="banner"></div>
+        <div class="trip">
+          <div><div class="t" data-field="from"></div><div class="d" data-field="fromDate"></div></div>
+          <div class="mid" data-field="duration"></div>
+          <div class="to"><div class="t" data-field="to"></div><div class="d" data-field="toDate"></div></div>
+        </div>
+        <ul class="lines" data-field="lines"></ul>
+        <div data-field="payment"></div>
+      </div>
+    </article>
+  </template>
+
+  <!-- Template for the payment part (only for unpaid stays) -->
+  <template id="payment-template">
+    <form class="discount-row" id="discount-form" novalidate>
+      <div class="field">
+        <label for="discount" data-i18n="pay.discountLabel"></label>
+        <input id="discount" autocomplete="off" spellcheck="false" placeholder="STUDENT20" aria-describedby="discount-msg">
+      </div>
+      <button type="submit" class="btn btn-secondary" data-i18n="pay.apply"></button>
+    </form>
+    <p class="small" id="discount-msg" role="status" style="margin:8px 0 0;font-weight:700"></p>
+
+    <form class="pay-section" id="pay-form" novalidate>
+      <div class="card-grid" id="card-fields">
+        <div class="field full">
+          <label for="card-number" data-i18n="pay.cardNumber"></label>
+          <input id="card-number" inputmode="numeric" autocomplete="cc-number" placeholder="4111 1111 1111 1111" maxlength="19">
+        </div>
+        <div class="field">
+          <label for="card-expiry" data-i18n="pay.cardExpiry"></label>
+          <input id="card-expiry" inputmode="numeric" autocomplete="cc-exp" placeholder="MM/RR" maxlength="5">
+        </div>
+        <div class="field">
+          <label for="card-cvc" data-i18n="pay.cardCvc"></label>
+          <input id="card-cvc" inputmode="numeric" autocomplete="cc-csc" placeholder="123" maxlength="3">
+        </div>
+      </div>
+      <p class="error" id="pay-error" role="alert" style="color:var(--alert);font-weight:700;margin:12px 0 0"></p>
+      <button type="submit" class="btn btn-primary btn-block" id="pay-button" style="margin-top:16px"></button>
+      <p class="secure-note" data-i18n="pay.stubNote"></p>
+    </form>
+  </template>
+</body>
+</html>

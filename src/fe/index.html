@@ -2,41 +2,11 @@
 <html lang="cs">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>SnoozeBox</title>
-  <style>
-    body { font-family: system-ui, sans-serif; background: #f4f1ff; color: #1f1a3d;
-           display: grid; place-items: center; min-height: 100vh; margin: 0; padding: 16px; }
-    main { background: #fff; border-radius: 16px; padding: 32px; max-width: 420px; width: 100%;
-           box-shadow: 0 8px 24px rgb(91 75 183 / .15); }
-    h1 { margin: 0 0 4px; color: #5b4bb7; }
-    p  { margin: 0 0 24px; color: #6b6590; }
-    li { list-style: none; padding: 8px 0; border-top: 1px solid #eee; }
-    ul { padding: 0; margin: 0; }
-  </style>
+  <!-- The start page is home.html -->
+  <meta http-equiv="refresh" content="0; url=home.html">
 </head>
 <body>
-  <main>
-    <h1>😴 SnoozeBox</h1>
-    <p>McQueen is fading · Kostra běží</p>
-    <ul>
-      <li>Web (nginx): ✅</li>
-      <li id="api">API (Node.js): ⏳</li>
-      <li id="db">Database (PostgreSQL): ⏳</li>
-    </ul>
-  </main>
-  <script>
-    fetch('/api/health')
-      .then(r => r.json())
-      .then(data => {
-        document.getElementById('api').textContent = 'API (Node.js): ✅';
-        document.getElementById('db').textContent =
-          'Database (PostgreSQL): ' + (data.db === 'ok' ? '✅ (schema ' + data.schema + ')' : '❌');
-      })
-      .catch(() => {
-        document.getElementById('api').textContent = 'API (Node.js): ❌';
-        document.getElementById('db').textContent = 'Database (PostgreSQL): ❓';
-      });
-  </script>
+  <a href="home.html">SnoozeBox</a>
 </body>
 </html>

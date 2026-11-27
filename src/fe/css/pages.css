@@ -1,0 +1,151 @@
+/* Styles shared by the inner pages (prices, pay, account, …) */
+
+/* ---------- Page hero: small night band with a horizon ---------- */
+.page-hero {
+  position: relative;
+  background: linear-gradient(180deg, var(--ink) 0%, #1c1850 100%);
+  color: var(--on-ink);
+  overflow: hidden;
+}
+.page-hero::before {        /* a few stars */
+  content: ""; position: absolute; inset: 0; opacity: 0.5; pointer-events: none;
+  background-image:
+    radial-gradient(1.4px 1.4px at 30px 40px, #fff 60%, transparent),
+    radial-gradient(1px 1px at 170px 110px, #fff 60%, transparent),
+    radial-gradient(1.2px 1.2px at 300px 30px, #fff 60%, transparent);
+  background-size: 360px 160px;
+}
+.page-hero .inner {
+  position: relative; max-width: var(--max-width); margin: 0 auto;
+  padding: calc(var(--space) * 6) calc(var(--space) * 2.5) calc(var(--space) * 10);
+}
+.page-hero .eyebrow { color: var(--moon); }
+.page-hero h1 { font-weight: 400; font-variation-settings: "SOFT" 100, "WONK" 1, "opsz" 144; max-width: 18ch; }
+.page-hero h1 em { color: var(--moon); font-weight: 500; }
+.page-hero p { color: var(--on-ink-muted); font-size: 1.1rem; max-width: 36rem; margin: 0; }
+.page-hero .horizon { position: absolute; left: 0; right: 0; bottom: -1px; width: 100%; height: 50px; display: block; }
+
+.page-main { padding-top: calc(var(--space) * 2); }
+
+/* ---------- Prices: tariff cards ---------- */
+.tariffs { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: -56px; position: relative; }
+.tariff {
+  border-radius: var(--radius-lg); padding: 28px; position: relative; overflow: hidden;
+  border: 1px solid var(--line);
+}
+.tariff-day   { background: var(--paper); }
+.tariff-night { background: var(--ink-2); color: var(--on-ink); border-color: var(--ink-3); }
+.tariff-icon { position: absolute; top: 20px; right: 22px; width: 54px; height: 54px; }
+.tariff-name { font-size: 0.78rem; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; }
+.tariff-night .tariff-name { color: var(--moon); }
+.tariff-time { font-family: var(--font-mono); font-size: 1rem; margin: 2px 0 18px; opacity: 0.8; }
+.tariff-price { font-family: var(--font-display); font-size: 3.4rem; line-height: 1; font-weight: 500; }
+.tariff-price small { font-family: var(--font-body); font-size: 1rem; font-weight: 600; opacity: 0.7; margin-left: 4px; }
+.tariff-hour { margin: 10px 0 0; font-size: 0.92rem; opacity: 0.75; }
+
+/* ---------- Prices: long-stay staircase ---------- */
+.stay-bar { display: flex; gap: 4px; margin: 28px 0 8px; }
+.stay-seg {
+  border-radius: 10px; padding: 14px 14px 12px; min-width: 0;
+  display: flex; flex-direction: column; justify-content: flex-end;
+}
+.stay-seg strong { font-family: var(--font-display); font-size: 1.6rem; font-weight: 600; line-height: 1; }
+.stay-seg span { font-size: 0.82rem; font-weight: 600; opacity: 0.8; margin-top: 4px; }
+.stay-seg:nth-child(1) { background: var(--line); }
+.stay-seg:nth-child(2) { background: var(--moon-soft); }
+.stay-seg:nth-child(3) { background: var(--moon); }
+.stay-axis { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 0.8rem; color: var(--muted); }
+
+.table-wrap { overflow-x: auto; margin-top: 24px; }
+.price-table { width: 100%; border-collapse: collapse; min-width: 420px; }
+.price-table th, .price-table td { padding: 12px 10px; text-align: left; border-bottom: 1px solid var(--line); }
+.price-table th { font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.price-table td.num, .price-table th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.price-table tr:last-child td { border-bottom: none; }
+.pct { display: inline-block; font-weight: 800; padding: 1px 8px; border-radius: 6px; background: var(--moon); font-size: 0.85rem; }
+.pct.zero { background: var(--line); }
+
+/* ---------- Prices: calculator ---------- */
+.calc { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0; padding: 0; overflow: hidden; }
+.calc-input { padding: 28px; }
+.calc-result { background: var(--ink); color: var(--on-ink); padding: 28px; display: flex; flex-direction: column; }
+.calc-times { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.check { display: flex; gap: 10px; align-items: center; font-weight: 600; cursor: pointer; }
+.check input { width: 20px; height: 20px; accent-color: var(--ink); }
+.calc-total { font-family: var(--font-display); font-size: clamp(2.8rem, 8vw, 4rem); line-height: 1; color: var(--moon); margin: 6px 0 4px; }
+.calc-meta { color: var(--on-ink-muted); font-size: 0.95rem; margin-bottom: 18px; }
+.calc-lines { margin-top: auto; }
+.calc-compare {
+  margin-top: 18px; padding: 12px 14px; border-radius: var(--radius);
+  background: var(--ink-2); border: 1px dashed var(--ink-3); font-size: 0.92rem;
+}
+.calc-warn { margin-top: 18px; padding: 12px 14px; border-radius: var(--radius); background: #4a1f2b; color: #ffd0d0; font-size: 0.92rem; }
+
+/* ---------- Receipt lines (prices calculator + pay) ---------- */
+.lines { list-style: none; padding: 0; margin: 0; }
+.lines li { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; font-variant-numeric: tabular-nums; }
+.lines li.minus span:last-child { color: var(--free); font-weight: 700; }
+.on-ink .lines li.minus span:last-child, .calc-result .lines li.minus span:last-child { color: #7fe0a6; }
+.lines li.total { border-top: 2px dashed currentColor; margin-top: 6px; padding-top: 12px; font-weight: 800; font-size: 1.15rem; }
+
+/* ---------- Rules & codes ---------- */
+.rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; list-style: none; padding: 0; margin: 24px 0 0; }
+.rules li { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 20px; }
+.rules strong { display: block; font-family: var(--font-display); font-size: 1.2rem; font-weight: 600; margin-bottom: 4px; }
+.rules p { margin: 0; color: var(--muted); font-size: 0.95rem; }
+.code-chip {
+  display: inline-block; font-family: var(--font-mono); font-weight: 700; letter-spacing: 0.06em;
+  border: 2px dashed var(--ink); border-radius: 8px; padding: 2px 10px; margin-bottom: 8px;
+}
+
+/* ---------- Pay: lookup + receipt ticket ---------- */
+.pay-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 24px; align-items: start; margin-top: -56px; position: relative; }
+.lookup-card { margin: 0; }
+.lookup-row { display: flex; gap: 10px; }
+.lookup-row .field { flex: 1; margin: 0; }
+.lookup-row input { text-transform: uppercase; font-family: var(--font-mono); letter-spacing: 0.08em; }
+.lookup-row .btn { align-self: flex-end; }
+.demo-list { margin: 12px 0 0; padding: 0; list-style: none; font-size: 0.9rem; }
+.demo-list li { padding: 3px 0; }
+.demo-list button { font-family: var(--font-mono); font-weight: 700; }
+
+.ticket-card { filter: drop-shadow(0 18px 30px rgb(21 18 59 / 0.18)); }
+.ticket-card .ticket-head { flex-wrap: wrap; }
+.ticket-card .ticket-title { font-size: 1.25rem; }
+.ticket-card .ticket-body { background: var(--paper); }
+.ticket-sub { width: 100%; font-size: 0.9rem; color: var(--on-ink-muted); margin-top: 2px; }
+.trip { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; margin-bottom: 18px; }
+.trip .t { font-family: var(--font-display); font-size: 2rem; line-height: 1; font-weight: 500; }
+.trip .d { font-size: 0.8rem; color: var(--muted); }
+.trip .to { text-align: right; }
+.trip .mid { text-align: center; font-size: 0.85rem; color: var(--muted); white-space: nowrap; }
+.trip .mid::before { content: ""; display: block; border-top: 2px dotted var(--line); width: 64px; margin: 0 auto 6px; }
+
+.stamp {
+  display: inline-block; margin: 0 0 14px 4px; transform: rotate(-6deg);
+  border: 3px solid var(--free); color: var(--free); border-radius: 10px;
+  padding: 4px 12px; font-weight: 900; letter-spacing: 0.14em; text-transform: uppercase; font-size: 0.95rem;
+  background: rgb(255 255 255 / 0.85);
+}
+.status-banner { border-radius: var(--radius); padding: 12px 16px; margin-bottom: 16px; font-weight: 600; }
+.status-banner.blocked { background: #fdecec; border: 1px solid var(--alert); color: #8c1d1d; }
+.status-banner.inside  { background: #e7efff; border: 1px solid var(--occupied); color: #1e3f86; }
+
+.discount-row { display: flex; gap: 10px; align-items: flex-end; margin-top: 18px; }
+.discount-row .field { flex: 1; margin: 0; }
+.discount-row input { text-transform: uppercase; font-family: var(--font-mono); }
+.card-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.card-grid .full { grid-column: 1 / -1; }
+.card-grid .field { margin: 0; }
+.pay-section { border-top: 2px dashed var(--line); margin-top: 20px; padding-top: 20px; }
+.secure-note { font-size: 0.82rem; color: var(--muted); text-align: center; margin: 10px 0 0; }
+
+/* ---------- Phones ---------- */
+@media (max-width: 760px) {
+  .calc, .pay-layout { grid-template-columns: 1fr; }
+  .tariffs, .pay-layout { margin-top: -40px; }
+  .stay-seg strong { font-size: 1.2rem; }
+  .lookup-row { flex-direction: column; }
+  .lookup-row .btn { align-self: stretch; }
+  .trip .t { font-size: 1.6rem; }
+}

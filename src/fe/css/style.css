@@ -1,0 +1,331 @@
+/* SnoozeBox – shared styles. Theme: "night travel" (see docs/04b_ui_design.md, section 2) */
+@import url("fonts.css");
+
+/* ---------- 1. Design tokens ---------- */
+:root {
+  /* night */
+  --ink: #15123b;          /* night sky, header, footer, boards */
+  --ink-2: #221e55;        /* lighter night for layers */
+  --ink-3: #2f2a6b;
+  --on-ink: #f6f1e4;       /* text on night */
+  --on-ink-muted: #b9b3da;
+
+  /* day */
+  --cream: #fbf6ec;        /* page background */
+  --paper: #ffffff;
+  --text: #1a1733;
+  --muted: #625c82;
+  --line: #e7dfcc;
+
+  /* accent */
+  --moon: #ffc857;         /* main buttons, highlights */
+  --moon-dark: #e0a12e;
+  --moon-soft: #fff1cc;
+
+  /* pod states (always with icon + word) */
+  --free: #2e9e5b;
+  --occupied: #3b6fd8;
+  --cleaning: #c98a00;
+  --out: #8a8799;
+  --alert: #d64545;
+
+  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-body: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+
+  --radius: 14px;
+  --radius-lg: 22px;
+  --space: 8px;
+  --max-width: 1120px;
+}
+
+/* ---------- 2. Base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+
+/* The "hidden" attribute must always win, even over .btn { display: inline-flex } */
+[hidden] { display: none !important; }
+
+html { color-scheme: light; }
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 17px;
+  line-height: 1.55;
+  color: var(--text);
+  background: var(--cream);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  -webkit-font-smoothing: antialiased;
+}
+
+main {
+  flex: 1;
+  width: 100%;
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: calc(var(--space) * 6) calc(var(--space) * 2.5) calc(var(--space) * 10);
+}
+
+h1, h2, h3 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  margin: 0 0 calc(var(--space) * 2);
+  font-variation-settings: "SOFT" 100, "opsz" 72;
+}
+h1 { font-size: clamp(2.2rem, 6vw, 3.4rem); }
+h2 { font-size: clamp(1.6rem, 4vw, 2.2rem); }
+h3 { font-size: 1.3rem; }
+p  { margin: 0 0 calc(var(--space) * 2); }
+a  { color: inherit; text-underline-offset: 3px; }
+img, svg { max-width: 100%; }
+
+.muted { color: var(--muted); }
+.small { font-size: 0.875rem; }
+.center { text-align: center; }
+.eyebrow {
+  font-size: 0.78rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--muted); margin-bottom: var(--space);
+}
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
+
+:focus-visible { outline: 3px solid var(--moon); outline-offset: 3px; border-radius: 4px; }
+
+/* ---------- 3. Logo ---------- */
+.logo {
+  display: inline-flex; align-items: center; gap: 10px;
+  text-decoration: none; color: var(--on-ink);
+}
+.logo-mark { width: 42px; height: 42px; flex: none; }
+.logo-word {
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  font-variation-settings: "SOFT" 100, "WONK" 1;
+}
+.logo-word em { font-style: italic; font-weight: 500; color: var(--moon); }
+
+/* ---------- 4. Header ---------- */
+.site-header {
+  background: var(--ink);
+  color: var(--on-ink);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+.site-header .inner {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 14px calc(var(--space) * 2.5);
+  display: flex;
+  align-items: center;
+  gap: calc(var(--space) * 2) calc(var(--space) * 3);
+  flex-wrap: wrap;
+}
+.site-header .logo { margin-right: auto; }
+.site-nav { display: flex; gap: calc(var(--space) * 2.5); align-items: center; flex-wrap: wrap; }
+.site-nav a {
+  color: var(--on-ink); text-decoration: none; font-weight: 600; font-size: 0.98rem;
+  padding: 4px 0; border-bottom: 2px solid transparent;
+}
+.site-nav a:hover { border-bottom-color: var(--moon); }
+.site-nav a[aria-current="page"] { border-bottom-color: var(--moon); }
+
+.lang-switch {
+  display: flex; padding: 3px; border-radius: 999px;
+  background: var(--ink-2); border: 1px solid var(--ink-3);
+}
+.lang-switch button {
+  border: none; background: none; color: var(--on-ink-muted);
+  padding: 3px 11px; border-radius: 999px;
+  font: inherit; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.06em; cursor: pointer;
+}
+.lang-switch button[aria-pressed="true"] { background: var(--moon); color: var(--ink); }
+
+/* ---------- 5. Footer ---------- */
+.site-footer { background: var(--ink); color: var(--on-ink-muted); font-size: 0.92rem; overflow: hidden; }
+.site-footer .inner {
+  max-width: var(--max-width); margin: 0 auto;
+  padding: calc(var(--space) * 5) calc(var(--space) * 2.5) calc(var(--space) * 4);
+  display: flex; gap: calc(var(--space) * 3); flex-wrap: wrap; justify-content: space-between; align-items: flex-end;
+}
+.footer-word {
+  font-family: var(--font-display); font-style: italic; font-weight: 400;
+  font-size: clamp(3rem, 12vw, 7rem); line-height: 0.9; color: var(--ink-3);
+  letter-spacing: -0.03em; margin: 0;
+}
+
+/* ---------- 6. Buttons ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: 52px; padding: 0 26px;
+  border-radius: var(--radius);
+  border: 2px solid transparent;
+  font: inherit; font-weight: 700; font-size: 1rem;
+  text-decoration: none; cursor: pointer;
+  transition: transform 0.08s, box-shadow 0.08s, background 0.15s;
+}
+.btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.btn-primary {
+  background: var(--moon); color: var(--ink);
+  box-shadow: 0 4px 0 var(--moon-dark);
+}
+.btn-primary:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 5px 0 var(--moon-dark); }
+.btn-primary:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 var(--moon-dark); }
+.btn-secondary { background: transparent; color: var(--text); border-color: var(--text); }
+.btn-secondary:hover:not(:disabled) { background: var(--text); color: var(--cream); }
+.on-ink .btn-secondary { color: var(--on-ink); border-color: rgb(246 241 228 / 0.45); }
+.on-ink .btn-secondary:hover:not(:disabled) { background: var(--on-ink); color: var(--ink); border-color: var(--on-ink); }
+.btn-danger { background: var(--alert); color: #fff; }
+.btn-link {
+  background: none; border: none; color: inherit; font: inherit; font-weight: 600;
+  text-decoration: underline; text-underline-offset: 3px; cursor: pointer; padding: 0;
+}
+.btn-link:disabled { color: var(--muted); text-decoration: none; cursor: default; font-weight: 400; }
+.btn-block { width: 100%; }
+.arrow::after { content: "→"; transition: transform 0.15s; }
+.arrow:hover::after { transform: translateX(3px); }
+
+/* ---------- 7. Cards & layout ---------- */
+.card {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: calc(var(--space) * 3.5);
+  margin-bottom: calc(var(--space) * 3);
+}
+.stack > * + * { margin-top: calc(var(--space) * 1.5); }
+.row { display: flex; gap: calc(var(--space) * 1.5); flex-wrap: wrap; align-items: center; }
+.space-between { justify-content: space-between; }
+.section { margin-bottom: calc(var(--space) * 10); }
+
+/* ---------- 8. Forms ---------- */
+.field { display: flex; flex-direction: column; gap: 6px; margin-bottom: calc(var(--space) * 2); }
+.field label { font-weight: 700; font-size: 0.95rem; }
+.field input, .field select {
+  font: inherit; min-height: 52px; padding: 0 16px;
+  border: 2px solid var(--line); border-radius: var(--radius);
+  background: var(--paper); color: var(--text);
+}
+.field input:focus { border-color: var(--ink); outline: none; box-shadow: 0 0 0 4px var(--moon-soft); }
+.field .hint  { font-size: 0.875rem; color: var(--muted); }
+.field .error { font-size: 0.875rem; color: var(--alert); font-weight: 700; }
+.field .error:empty { display: none; }
+.field input[aria-invalid="true"] { border-color: var(--alert); }
+.code-input { letter-spacing: 0.5em; font-family: var(--font-mono); font-size: 1.5rem !important; text-align: center; }
+
+/* ---------- 9. Pod state badges ---------- */
+.badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 3px 11px; border-radius: 999px;
+  font-size: 0.82rem; font-weight: 700; color: #fff; white-space: nowrap;
+}
+.badge-free     { background: var(--free); }
+.badge-occupied { background: var(--occupied); }
+.badge-cleaning { background: var(--cleaning); }
+.badge-out      { background: var(--out); }
+.badge-alert    { background: var(--alert); }
+.badge-none     { background: var(--line); color: var(--muted); }
+
+/* ---------- 10. Dialog = boarding pass ---------- */
+dialog.ticket {
+  border: none; padding: 0; background: transparent;
+  width: min(400px, calc(100vw - 32px));
+  color: var(--text); overflow: visible;
+}
+dialog.ticket::backdrop { background: rgb(21 18 59 / 0.7); backdrop-filter: blur(3px); }
+.ticket-head {
+  background: var(--ink); color: var(--on-ink);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  padding: 18px 22px 22px;
+  display: flex; align-items: center; gap: 12px;
+  position: relative;
+}
+.ticket-head .logo-mark { width: 34px; height: 34px; }
+.ticket-head .ticket-kind {
+  font-size: 0.72rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--moon);
+}
+.ticket-head .ticket-title { font-family: var(--font-display); font-size: 1.35rem; line-height: 1.15; }
+.ticket-body {
+  background: var(--cream);
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  padding: 24px 22px 22px;
+  position: relative;
+  /* two half-circle "notches" cut out at the top, like a torn-off ticket */
+  -webkit-mask:
+    radial-gradient(circle 12px at 0 0, transparent 97%, #000) top left / 51% 100% no-repeat,
+    radial-gradient(circle 12px at 100% 0, transparent 97%, #000) top right / 51% 100% no-repeat;
+  mask:
+    radial-gradient(circle 12px at 0 0, transparent 97%, #000) top left / 51% 100% no-repeat,
+    radial-gradient(circle 12px at 100% 0, transparent 97%, #000) top right / 51% 100% no-repeat;
+}
+.ticket-body::before {   /* perforation line */
+  content: ""; position: absolute; left: 18px; right: 18px; top: 0;
+  border-top: 2px dashed var(--line);
+}
+.dialog-close {
+  margin-left: auto; align-self: flex-start;
+  border: none; background: var(--ink-2); color: var(--on-ink);
+  width: 36px; height: 36px; border-radius: 50%; font-size: 1.3rem; line-height: 1; cursor: pointer;
+}
+.dialog-close:hover { background: var(--ink-3); }
+
+.ticket-fields {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+  border-top: 2px dashed var(--line); padding-top: 14px; margin-top: 14px;
+}
+.ticket-fields dt { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.ticket-fields dd { margin: 0; font-weight: 700; }
+
+/* ---------- 11. QR code ---------- */
+.qr-box {
+  background: var(--paper); border-radius: var(--radius);
+  padding: 14px; width: 210px; max-width: 100%; margin: 0 auto;
+  border: 1px solid var(--line);
+}
+.qr-box svg { display: block; width: 100%; height: auto; }
+.nappass-code {
+  text-align: center; font-family: var(--font-mono);
+  font-size: 1.6rem; font-weight: 700; letter-spacing: 0.12em; margin: 14px 0 4px;
+}
+
+/* ---------- 12. Toast & notices ---------- */
+.toast-area {
+  position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%);
+  display: flex; flex-direction: column; gap: 8px; z-index: 100;
+  width: min(420px, calc(100vw - 32px));
+}
+.toast {
+  background: var(--ink); color: var(--on-ink);
+  padding: 12px 16px; border-radius: var(--radius);
+  border-left: 4px solid var(--moon);
+  animation: toast-in 0.2s ease-out;
+}
+@keyframes toast-in { from { opacity: 0; transform: translateY(8px); } }
+
+.notice {
+  border-radius: var(--radius); padding: 12px 16px; margin-bottom: calc(var(--space) * 2);
+  background: var(--moon-soft); border: 1px dashed var(--moon-dark); font-weight: 600;
+}
+.notice-error { background: #fdecec; border: 1px solid var(--alert); }
+
+.mock-badge {
+  position: fixed; left: 12px; bottom: 12px; z-index: 50;
+  background: var(--moon); color: var(--ink);
+  font-size: 0.72rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
+  padding: 5px 11px; border-radius: 999px;
+  box-shadow: 0 2px 0 var(--moon-dark);
+}
+
+/* ---------- 13. Respect "reduce motion" ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

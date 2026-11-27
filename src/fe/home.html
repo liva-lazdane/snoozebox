@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SnoozeBox</title>
+  <link rel="preload" href="vendor/fonts/fraunces-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/home.css">
+  <script type="module" src="js/pages/home.js"></script>
+</head>
+<body>
+  <sb-header></sb-header>
+
+  <!-- ============ Hero: night sky ============ -->
+  <section class="hero on-ink">
+    <div class="stars" aria-hidden="true"></div>
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <p class="hero-kicker" data-i18n="home.kicker"></p>
+        <h1>
+          <span data-i18n="home.titleLead"></span><br>
+          <span data-i18n="home.titleMid"></span>
+          <em data-i18n="home.titleAccent"></em>
+        </h1>
+        <p class="hero-text" data-i18n="home.subtitle"></p>
+        <div class="row hero-actions">
+          <button type="button" class="btn btn-primary" id="get-nappass" data-i18n="home.getNapPass"></button>
+          <button type="button" class="btn btn-secondary" id="show-nappass" data-i18n="home.showMyNapPass" hidden></button>
+          <a class="btn btn-secondary" href="pay.html" data-i18n="home.pay"></a>
+        </div>
+        <ul class="hero-facts">
+          <li data-i18n="home.factPlaces"></li>
+          <li id="fact-price"></li>
+          <li data-i18n="home.factHours"></li>
+        </ul>
+      </div>
+      <div class="moon-wrap" aria-hidden="true">
+        <div class="moon"></div>
+        <span class="zzz z1">z</span><span class="zzz z2">z</span><span class="zzz z3">z</span>
+      </div>
+    </div>
+    <svg class="horizon" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 90V52c120-26 260-40 420-30s300 40 470 34 330-46 550-36v70z" fill="#fbf6ec"/>
+    </svg>
+  </section>
+
+  <main>
+    <!-- ============ Departure board: free pods (FR-04) ============ -->
+    <section class="section" aria-labelledby="board-title">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow"><span class="live-dot" aria-hidden="true"></span><span data-i18n="home.live"></span></p>
+          <h2 id="board-title" data-i18n="home.freeTitle"></h2>
+        </div>
+        <p class="muted small" id="updated-at" aria-live="polite"></p>
+      </div>
+
+      <div class="board on-ink">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col" data-i18n="home.boardPlace"></th>
+              <th scope="col" data-i18n="home.boardPods"></th>
+              <th scope="col" class="num" data-i18n="home.boardFree"></th>
+            </tr>
+          </thead>
+          <tbody id="board-body">
+            <tr><td colspan="3" class="board-loading" data-i18n="common.loading"></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ============ How it works ============ -->
+    <section class="section" aria-labelledby="how-title">
+      <p class="eyebrow" data-i18n="home.howKicker"></p>
+      <h2 id="how-title" data-i18n="home.howTitle"></h2>
+      <ol class="steps">
+        <li>
+          <span class="step-no">01</span>
+          <svg class="step-icon" viewBox="0 0 48 48" aria-hidden="true"><rect x="13" y="4" width="22" height="40" rx="5"/><path d="M21 38h6"/><rect x="18" y="12" width="12" height="12" rx="1.5"/></svg>
+          <p data-i18n="home.step1"></p>
+        </li>
+        <li>
+          <span class="step-no">02</span>
+          <svg class="step-icon" viewBox="0 0 48 48" aria-hidden="true"><path d="M8 44V20a16 16 0 0 1 32 0v24"/><path d="M14 44V21a10 10 0 0 1 20 0v23"/><path d="M4 44h40"/><circle cx="29" cy="32" r="1.6"/></svg>
+          <p data-i18n="home.step2"></p>
+        </li>
+        <li>
+          <span class="step-no">03</span>
+          <svg class="step-icon" viewBox="0 0 48 48" aria-hidden="true"><path d="M30 8a16 16 0 1 0 12 24A14 14 0 0 1 30 8z"/><path d="M34 6h6l-6 7h6"/></svg>
+          <p data-i18n="home.step3"></p>
+        </li>
+        <li>
+          <span class="step-no">04</span>
+          <svg class="step-icon" viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="11" width="40" height="27" rx="4"/><path d="M4 19h40"/><path d="M11 30h10"/></svg>
+          <p data-i18n="home.step4"></p>
+        </li>
+      </ol>
+    </section>
+
+    <!-- ============ Price band ============ -->
+    <section class="price-band" aria-labelledby="price-title">
+      <div>
+        <h2 id="price-title"></h2>
+        <p data-i18n="home.priceText"></p>
+      </div>
+      <a class="btn btn-secondary arrow" href="prices.html" data-i18n="home.priceLink"></a>
+    </section>
+  </main>
+
+  <sb-footer></sb-footer>
+
+  <!-- ============ NapPass dialog (UC-01) – looks like a boarding pass ============ -->
+  <dialog id="nappass-dialog" class="ticket" aria-labelledby="dialog-title">
+    <div class="ticket-head">
+      <sb-mark></sb-mark>
+      <div>
+        <div class="ticket-kind">NapPass</div>
+        <div class="ticket-title" id="dialog-title"></div>
+      </div>
+      <button type="button" class="dialog-close" data-close data-i18n-aria-label="common.close">×</button>
+    </div>
+
+    <div class="ticket-body">
+      <!-- Step 1: phone number -->
+      <form id="step-phone" novalidate>
+        <div class="field">
+          <label for="phone" data-i18n="napPass.phoneLabel"></label>
+          <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel"
+                 value="+420 " aria-describedby="phone-hint phone-error">
+          <span class="hint" id="phone-hint" data-i18n="napPass.phoneHint"></span>
+          <span class="error" id="phone-error" role="alert"></span>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block" data-i18n="napPass.sendCode"></button>
+      </form>
+
+      <!-- Step 2: SMS code -->
+      <form id="step-code" novalidate hidden>
+        <p class="muted" id="code-sent-to"></p>
+        <p class="notice" id="demo-code" hidden></p>
+        <div class="field">
+          <label for="code" data-i18n="napPass.codeLabel"></label>
+          <input id="code" name="code" class="code-input" type="text" inputmode="numeric"
+                 autocomplete="one-time-code" maxlength="6" pattern="\d{6}" aria-describedby="code-error">
+          <span class="error" id="code-error" role="alert"></span>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block" data-i18n="napPass.confirm"></button>
+        <div class="row space-between" style="margin-top:16px">
+          <button type="button" class="btn-link" id="change-phone" data-i18n="napPass.changePhone"></button>
+          <button type="button" class="btn-link" id="resend" disabled></button>
+        </div>
+      </form>
+
+      <!-- Step 3: the NapPass ticket -->
+      <div id="step-done" hidden>
+        <p class="notice" id="existing-note" data-i18n="napPass.existing" hidden></p>
+        <sb-qr id="nappass-qr"></sb-qr>
+        <p class="nappass-code" id="nappass-code"></p>
+        <p class="muted small center" data-i18n="napPass.saveHint"></p>
+        <dl class="ticket-fields">
+          <div><dt data-i18n="napPass.fieldPassenger"></dt><dd id="ticket-phone"></dd></div>
+          <div><dt data-i18n="napPass.fieldValid"></dt><dd data-i18n="napPass.fieldValidValue"></dd></div>
+          <div><dt data-i18n="napPass.fieldPay"></dt><dd data-i18n="napPass.fieldPayValue"></dd></div>
+          <div><dt data-i18n="napPass.fieldMax"></dt><dd data-i18n="napPass.fieldMaxValue"></dd></div>
+        </dl>
+        <div class="stack" style="margin-top:20px">
+          <button type="button" class="btn btn-primary btn-block" data-close data-i18n="napPass.done"></button>
+          <a class="btn btn-secondary btn-block" href="sign_up.html" data-i18n="napPass.createAccount"></a>
+          <p class="muted small center" data-i18n="napPass.accountHint"></p>
+        </div>
+      </div>
+    </div>
+  </dialog>
+</body>
+</html>
