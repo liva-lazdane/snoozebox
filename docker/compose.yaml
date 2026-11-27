@@ -1,0 +1,53 @@
+# SnoozeBox – starts all 3 parts (web, api, db) with one command.
+# Start:  cd docker   then   docker compose up --build
+# Stop:   Ctrl + C    (or: docker compose down)
+name: snoozebox
+
+services:
+  # --- Database -------------------------------------------------------------
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      TZ: Europe/Prague
+    volumes:
+      - pgdata:/var/lib/postgresql               # keeps the data when containers stop
+      - ./postgres/initdb:/docker-entrypoint-initdb.d:ro   # SQL run on the very first start
+    ports:
+      - "127.0.0.1:5432:5432"                    # only reachable from this PC
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # --- Backend (Node.js + Express) -----------------------------------------
+  api:
+    build: ../src/be
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      JWT_SECRET: ${JWT_SECRET}
+      TERMINAL_API_KEY: ${TERMINAL_API_KEY}
+      TZ: Europe/Prague
+    volumes:
+      - ../src/be/src:/app/src                   # dev: code changes are picked up live
+    command: ["node", "--watch", "src/server.js"] # dev: restart on every file change
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # --- Web server (nginx): pages + forwards /api to the backend -------------
+  web:
+    image: nginx:1.29-alpine
+    volumes:
+      - ../src/fe:/usr/share/nginx/html:ro       # dev: page changes are visible after reload
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    ports:
+      - "8080:80"                                # open http://localhost:8080
+    depends_on:
+      - api
+
+volumes:
+  pgdata:

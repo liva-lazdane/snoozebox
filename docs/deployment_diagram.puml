@@ -1,0 +1,63 @@
+@startuml SnoozeBox_Deployment
+' SnoozeBox – deployment diagram (Step 2)
+skinparam node {
+  BackgroundColor #F4F1FF
+  BorderColor #5B4BB7
+}
+skinparam artifact {
+  BackgroundColor #FFFFFF
+}
+
+node "Napper's phone / PC" as Client {
+  artifact "Web browser\n(HTML/CSS/JS pages)" as Browser
+}
+
+node "Pod terminal (tablet)" as TerminalDevice {
+  artifact "Web browser\nterminal.html + camera" as TerminalPage
+}
+
+node "Operator PC" as OperatorPC {
+  artifact "Web browser\ndashboard.html" as Dashboard
+}
+
+node "Server (Docker host)" as Host {
+  node "Docker Compose: snoozebox" as Compose {
+
+    node "web\n<<container>>\nnginx (alpine)" as Web {
+      artifact "static frontend\n(src/fe)" as Static
+      artifact "reverse proxy\n/api/* → api:3000" as Proxy
+    }
+
+    node "api\n<<container>>\nNode.js LTS + Express" as Api {
+      artifact "routes → services →\nrepositories" as Layers
+      artifact "lib/pricing.js" as Pricing
+      artifact "notifier (SMS/e-mail stub\n→ server log)" as Notifier
+    }
+
+    node "db\n<<container>>\nPostgreSQL" as Db {
+      database "snoozebox\n(tables)" as Schema
+    }
+
+    storage "volume: pgdata" as Volume
+  }
+}
+
+Browser      --> Web : HTTP :8080
+TerminalPage --> Web : HTTP :8080\n(camera needs localhost/HTTPS)
+Dashboard    --> Web : HTTP :8080\n(polling every 5 s)
+Proxy        --> Api : HTTP :3000\n(Docker network only)
+Layers       --> Db  : SQL / TCP :5432
+Db           --> Volume : stores data files
+
+note right of Db
+  Port 5432 published only on
+  127.0.0.1 (not reachable
+  from other computers)
+end note
+
+note bottom of Api
+  Secrets (JWT key, DB password,
+  terminal API key) come from
+  docker/.env – not in git
+end note
+@enduml

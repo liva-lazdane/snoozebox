@@ -1,0 +1,92 @@
+@startuml SnoozeBox_UseCases
+' SnoozeBox – use case diagram (Step 1, v2)
+left to right direction
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+skinparam usecase {
+  BackgroundColor #F4F1FF
+  BorderColor #5B4BB7
+}
+
+actor "Guest" as Guest
+actor "Napper\n(registered)" as Napper
+actor "Operator" as Operator
+actor "Pod terminal\n(virtual)" as Terminal <<system>>
+
+Napper -|> Guest
+Operator -|> Napper
+
+rectangle "SnoozeBox" {
+  ' --- Guest ---
+  usecase "UC-01 Create NapPass" as UC01
+  usecase "Verify phone number\n(SMS code)" as UCphone
+  usecase "UC-03 Pay session" as UC03
+  usecase "Look up session\nby NapPass code" as UC03a
+  usecase "Apply discount code" as UC03b
+  usecase "See free pods\n& price list" as UCfree
+  usecase "UC-04 Sign up" as UC04
+  usecase "UC-05 Sign in" as UC05
+  usecase "UC-06 Reset password" as UC06
+  usecase "Switch language CZ/EN" as UClang
+
+  ' --- Nap flow (with terminal) ---
+  usecase "UC-02 Take a nap" as UC02
+  usecase "Enter pod\n(scan NapPass QR)" as UC02a
+  usecase "Leave pod\n(door always opens)" as UC02b
+  usecase "Calculate price\n(day/night + long-stay)" as UC02c
+
+  ' --- Napper ---
+  usecase "UC-07 View own history\n& discounts" as UC07
+  usecase "Show my NapPass QR" as UCqr
+  usecase "UC-08 Add ISIC card\n(student status)" as UC08
+
+  ' --- Operator ---
+  usecase "UC-09 Manage tariffs\n& long-stay steps" as UC09
+  usecase "UC-10 Manage discounts" as UC10
+  usecase "UC-11 Monitor live pod map" as UC11
+  usecase "UC-12 Mark pod clean" as UC12
+  usecase "UC-13 Set pod out of order" as UC13
+  usecase "UC-14 Open/close door manually" as UC14
+  usecase "Overstay alert\n(> 12 h)" as UCover
+  usecase "UC-15 View all sessions" as UC15
+}
+
+Guest --> UC01
+Guest --> UC02
+Guest --> UC03
+Guest --> UCfree
+Guest --> UC04
+Guest --> UC05
+Guest --> UC06
+Guest --> UClang
+
+Napper --> UC07
+Napper --> UCqr
+Napper --> UC08
+
+Operator --> UC09
+Operator --> UC10
+Operator --> UC11
+Operator --> UC15
+
+UC01 ..> UCphone : <<include>>
+UC04 ..> UCphone : <<include>>
+UC02 ..> UC02a : <<include>>
+UC02 ..> UC02b : <<include>>
+UC02b ..> UC02c : <<include>>
+UC03 ..> UC03a : <<include>>
+UC03b ..> UC03 : <<extend>>
+UC12 ..> UC11 : <<extend>>
+UC13 ..> UC11 : <<extend>>
+UC14 ..> UC11 : <<extend>>
+UCover ..> UC11 : <<extend>>
+
+UC02a <-- Terminal
+UC02b <-- Terminal
+
+note bottom of UC02a
+  Door opens only if pod is free,
+  NapPass is not blocked and has
+  no other active stay (BR-01)
+end note
+@enduml

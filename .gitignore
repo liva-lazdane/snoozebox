@@ -1,0 +1,9 @@
+# Secrets – never in git
+docker/.env
+
+# Installed libraries (can always be re-installed with npm install)
+node_modules/
+
+# Editor / OS files
+.DS_Store
+Thumbs.db
