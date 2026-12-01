@@ -7,3 +7,6 @@ node_modules/
 # Editor / OS files
 .DS_Store
 Thumbs.db
+
+# Personal presentation notes – stay on this computer only
+docs/06_presentation.md

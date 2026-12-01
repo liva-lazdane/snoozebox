@@ -35,7 +35,7 @@ delayed overnight, travelers often sleep on the floor of the station or airport.
 | Prices | **Tariffs by time of day** (day / night), per started 15 min, + **long-stay discount** |
 | Places | **Several locations** with **several pods** + live pod map |
 | Roles | Guest, **napper** (account), operator |
-| Key safety rule | **Exit always opens** – nobody can be locked in; an unpaid stay blocks the NapPass instead |
+| Key safety rule | **Exit always opens** – nobody can be locked in; an unpaid stay blocks the NapPass instead (see §8) |
 | Discounts | Discount codes + **student discount only with a verified ISIC card** |
 | Languages | Czech + English |
 | Operations | Pod goes to **cleaning** after every stay; **maximum stay 12 h** |

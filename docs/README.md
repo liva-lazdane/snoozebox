@@ -23,7 +23,7 @@ Brno hlavní nádraží and a university campus.
 | 5e | Switch the frontend to the real API (`USE_MOCK = false`) | [../src/fe/js/config.js](../src/fe/js/config.js) | ✅ done – all pages checked end-to-end in Chrome (48 checks) |
 | ⭐ R1 | Bonus: reservations – rules, database, backend, tests | [01_requirements.md](01_requirements.md) BR-18 to BR-25, [003_reservations.sql](../docker/postgres/initdb/003_reservations.sql), [reservations.test.js](../src/be/test/api/reservations.test.js) | ✅ done |
 | ⭐ R2 | Bonus: reservations – screens (menu "Rezervace", account card, deposit line on pay/terminal, dashboard tab + reserved pods) | [../src/fe/js/pages/account.js](../src/fe/js/pages/account.js) | ✅ done – checked end-to-end in Chrome (24 checks) |
-| 6 | Presentation material | [06_presentation.md](06_presentation.md), [diagrams/](diagrams/), [screenshots/](screenshots/) | 🟡 guide + pictures ready |
+| 6 | Presentation material | [diagrams/](diagrams/), [screenshots/](screenshots/) | ✅ pictures ready |
 
 ### Step 4c – pages
 

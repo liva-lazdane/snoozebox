@@ -55,7 +55,7 @@ An ADR (Architecture Decision Record) says **what** we decided, **why**, and wha
   (header, language switch, footer) as **Web Components**, JavaScript as **ES modules**.
 - **Pages:** `home`, `sign_up`, `sign_in`, `forgot_password`, `reset_password`, `account`,
   `pay`, `prices`, `dashboard` (operator), `terminal` (virtual pod terminal).
-- **Why:** easy to understand, nothing to build/compile.
+- **Why:** easy to understand, nothing to build/compile, no framework knowledge needed.
 
 ### ADR-04 One API client module with a mock mode
 - **Decision:** all calls to the backend go through one file `api.js`. A switch `USE_MOCK`
