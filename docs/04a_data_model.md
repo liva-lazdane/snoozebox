@@ -182,6 +182,32 @@ All times are `timestamptz` (stored in UTC, shown in Europe/Prague) (ADR-06).
 | **Is a student** (BR-17) | `student_verified_at IS NOT NULL` | – |
 | **Running price** while inside | price calculation with `now` as end time | changes every minute |
 
+## 4b. Changes made when building the real database (Step 5b)
+
+The SQL is in [../docker/postgres/initdb/001_init.sql](../docker/postgres/initdb/001_init.sql)
+(tables) and [002_demo_data.sql](../docker/postgres/initdb/002_demo_data.sql) (demo data).
+Small changes compared to the plan above:
+
+| Change | Why |
+|---|---|
+| `sessions.discount_code` (copy of the code) | the discount can be deleted later – old stays still show which code was used |
+| no table for "FIRSTNAP already used" | calculated: a paid stay of this NapPass with that discount exists |
+| `pods.id` is a fixed number (e.g. `302` = location 3, pod 2) | easy to read in the terminal URL `terminal.html?pod=302` |
+| `settings` also has `reminder_minutes` (30) | FR-33 reminder before the maximum stay |
+| `locations.sort_order` | fixed order on the departure board |
+| `app_info` table | schema version for `/api/health` |
+
+**Rules the database itself enforces** (even if the backend had a bug):
+
+| Rule | How |
+|---|---|
+| One NapPass per phone and per account (BR-16) | `UNIQUE` on `nap_passes.phone` and `nap_passes.user_id` |
+| One running stay per NapPass and per pod (BR-01) | partial unique indexes `WHERE ended_at IS NULL` |
+| One ISIC per account (BR-17) | `UNIQUE` + format check |
+| Only the last 4 card digits (BR-13) | `CHECK (card_last4 ~ '^[0-9]{4}$')` |
+| Valid states, percent ≤ 100, prices > 0, e-mail in lower case | `CHECK` constraints |
+| "open" exactly while someone is inside | `CHECK ((payment_status = 'open') = (ended_at IS NULL))` |
+
 ## 5. Demo data (added automatically on first start)
 
 | What | Values |

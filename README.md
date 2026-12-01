@@ -43,6 +43,18 @@ All pages are in **Czech and English** (switch CZ · EN in the header) and work 
 Stop with **Ctrl + C**. Remove the containers with `docker compose down`
 (add `-v` to also delete the database data).
 
+**After changing backend code** (`src/be/src/`): restart the backend, in the `docker` folder:
+```powershell
+docker compose restart api
+```
+(On Windows Docker does not notice file changes by itself. Frontend files need only **F5** in the browser.)
+
+**Reset the database to the demo data** (deletes everything else!), in the `docker` folder:
+```powershell
+docker compose down -v
+docker compose up
+```
+
 Useful addresses:
 - http://localhost:8080 – the app (home page)
 - http://localhost:8080/status.html – technical check: web ✅ · API ✅ · database ✅

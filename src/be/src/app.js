@@ -1,23 +1,39 @@
-// The Express app: which URL does what.
+// The Express app: which URL goes where.
 // (Kept separate from server.js so tests can use the app without starting a server.)
 import express from 'express';
-import { pool } from './db.js';
+import { loadUser } from './middleware/auth.js';
+import { errorHandler } from './middleware/error-handler.js';
+import { notFound } from './lib/errors.js';
+import { healthRouter } from './routes/health.js';
+import { authRouter } from './routes/auth.js';
+import { napPassRouter } from './routes/nap-passes.js';
+import { publicRouter } from './routes/public.js';
+import { sessionRouter } from './routes/sessions.js';
+import { meRouter } from './routes/me.js';
 
 export const app = express();
-app.use(express.json());
 
-// GET /api/health – "are you alive?" Checks the backend AND the database.
-app.get('/api/health', async (req, res) => {
-  try {
-    const result = await pool.query(
-      "SELECT now() AS time, (SELECT value FROM app_info WHERE key = 'schema_version') AS schema"
-    );
-    res.json({ status: 'ok', db: 'ok', schema: result.rows[0].schema, time: result.rows[0].time });
-  } catch (err) {
-    console.error('Health check: database not reachable –', err.message);
-    res.status(503).json({ status: 'error', db: 'unreachable' });
-  }
+app.disable('x-powered-by');                // do not tell attackers which server software we use
+app.set('trust proxy', 1);                  // we run behind nginx → real client IP for the rate limit
+app.use(express.json({ limit: '50kb' }));
+
+// A few safe default headers for every answer
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Cache-Control', 'no-store');   // API answers contain personal data – never cache
+  next();
 });
 
-// Any other /api/... URL that does not exist
-app.use('/api', (req, res) => res.status(404).json({ error: 'not_found' }));
+app.use(loadUser);                          // who is calling? → req.user
+
+app.use('/api', healthRouter);
+app.use('/api/auth', authRouter);
+app.use('/api/nap-passes', napPassRouter);
+app.use('/api', publicRouter);
+app.use('/api/sessions', sessionRouter);
+app.use('/api/me', meRouter);
+
+// Unknown /api/... address
+app.use('/api', (req, res, next) => next(notFound('not_found')));
+
+app.use(errorHandler);

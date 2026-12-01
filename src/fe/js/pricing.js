@@ -76,13 +76,19 @@ export function calculatePrice({ start, end, pricing, discount = null }) {
 
   const subtotalH = roundToCzk(afterLongStay);
   const longStayOffH = basePriceH - subtotalH;
+  const { discountOffH, totalH } = applyDiscount(subtotalH, discount);
 
-  // BR-09: one discount code, never below 0
+  return { units, basePriceH, longStayOffH, subtotalH, discountOffH, totalH };
+}
+
+/**
+ * BR-09: one discount code on top of the subtotal, never below 0, total rounded to whole CZK (BR-11).
+ * Used alone when an already finished stay is paid (its subtotal was saved when the user left).
+ */
+export function applyDiscount(subtotalH, discount = null) {
   let codeOff = 0;
   if (discount?.type === 'percent') codeOff = (subtotalH * discount.value) / 100;
   if (discount?.type === 'fixed') codeOff = discount.value;
-  const totalH = roundToCzk(Math.max(0, subtotalH - codeOff));               // BR-11
-  const discountOffH = subtotalH - totalH;  // what the code really saved (after rounding)
-
-  return { units, basePriceH, longStayOffH, subtotalH, discountOffH, totalH };
+  const totalH = roundToCzk(Math.max(0, subtotalH - codeOff));
+  return { discountOffH: subtotalH - totalH, totalH };   // what the code really saved (after rounding)
 }

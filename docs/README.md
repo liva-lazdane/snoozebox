@@ -14,8 +14,12 @@ Brno hlavní nádraží and a university campus.
 | 4a | Data model | [04a_data_model.md](04a_data_model.md), [erd_diagram.puml](erd_diagram.puml) | ✅ done |
 | 4b | UI design | [04b_ui_design.md](04b_ui_design.md) | ✅ done |
 | 4c | Frontend with mock API | [../src/fe/](../src/fe/) – see the table below | ✅ done |
-| 5a | API contract (OpenAPI 3.1) | [openapi.yaml](openapi.yaml) – 30 paths, 35 operations | 🟡 review |
-| 5b–5e | Database, backend, tests, switch frontend to the real API | – | ⏳ |
+| 5a | API contract (OpenAPI 3.1) | [openapi.yaml](openapi.yaml) – 30 paths, 35 operations | ✅ done |
+| 5b | Database tables + demo data | [../docker/postgres/initdb/](../docker/postgres/initdb/001_init.sql), [04a_data_model.md](04a_data_model.md) §4b | 🟡 review |
+| 5c-1 | Backend foundation + accounts (auth, SMS code, NapPass) | [../src/be/src/](../src/be/src/app.js) | ✅ done |
+| 5c-2 | Backend: locations, prices, stays, discount codes, payment, account, ISIC | [../src/be/src/services/](../src/be/src/services/sessions.js) | ✅ done |
+| 5c-3 | Backend: operator dashboard, terminal | – | ⏳ |
+| 5d–5e | Backend tests, switch frontend to the real API | – | ⏳ |
 | ⭐ | Bonus: reservations (D-07) | [01_requirements.md](01_requirements.md) FR-40 to FR-43 | ⏳ after step 5 |
 | 6 | Presentation material | – | ⏳ |
 
