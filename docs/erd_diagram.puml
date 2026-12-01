@@ -1,18 +1,19 @@
 @startuml SnoozeBox_ERD
-' SnoozeBox – entity relationship diagram (Step 4a)
+' SnoozeBox – entity relationship diagram (v2: as built, incl. reservations)
+title SnoozeBox – Database (PostgreSQL)
 hide circle
 skinparam linetype ortho
 skinparam class {
-  BackgroundColor #F4F1FF
-  BorderColor #5B4BB7
+  BackgroundColor #FFF4D6
+  BorderColor #15123B
 }
 
 entity users {
   * id : serial <<PK>>
   --
   * name : text
-  * email : text <<unique>>
-  * password_hash : text
+  * email : text <<unique, lower case>>
+  * password_hash : text (scrypt)
   * role : napper | operator
   isic_number : text <<unique>>
   student_verified_at : timestamptz
@@ -22,9 +23,9 @@ entity users {
 entity nap_passes {
   * id : serial <<PK>>
   --
-  * code : text <<unique>>
-  * phone : text <<unique>>
-  user_id : int <<FK, unique>>
+  * code : text <<unique>> NP-XXXXXX
+  * phone : text <<unique>> (BR-16)
+  user_id : int <<FK, unique>> (BR-16)
   * created_at : timestamptz
 }
 
@@ -42,20 +43,21 @@ entity password_resets {
   * id : serial <<PK>>
   --
   * user_id : int <<FK>>
-  * token_hash : text
+  * token_hash : text <<unique>>
   * expires_at : timestamptz
   used_at : timestamptz
 }
 
 entity locations {
-  * id : serial <<PK>>
+  * id : int <<PK>>
   --
   * name : text
   * city : text
+  * sort_order : int
 }
 
 entity pods {
-  * id : serial <<PK>>
+  * id : int <<PK>> (e.g. 302)
   --
   * location_id : int <<FK>>
   * label : text
@@ -75,10 +77,15 @@ entity sessions {
   base_price_h : int
   long_stay_off_h : int
   discount_id : int <<FK>>
+  discount_code : text
   * discount_off_h : int
+  reservation_id : int <<FK>>
+  * deposit_h : int
   final_price_h : int
   * payment_status : open | unpaid | paid | free
   paid_at : timestamptz
+  ..
+  one open stay per NapPass + per pod (BR-01)
 }
 
 entity payments {
@@ -86,8 +93,23 @@ entity payments {
   --
   * session_id : int <<FK, unique>>
   * amount_h : int
-  * card_last4 : text
+  * card_last4 : text (4 digits only)
   * created_at : timestamptz
+}
+
+entity reservations {
+  * id : serial <<PK>>
+  --
+  * nap_pass_id : int <<FK>>
+  * location_id : int <<FK>>
+  * starts_at : timestamptz
+  * deposit_h : int
+  card_last4 : text
+  * status : active | used | cancelled | no_show | failed
+  * refunded : boolean
+  session_id : int <<FK, unique>>
+  ..
+  one active reservation per NapPass (BR-18)
 }
 
 entity tariffs {
@@ -104,7 +126,7 @@ entity long_stay_steps {
   * id : serial <<PK>>
   --
   * from_minute : int <<unique>>
-  * percent_off : int
+  * percent_off : int (0–90)
 }
 
 entity discounts {
@@ -113,7 +135,7 @@ entity discounts {
   * code : text <<unique>>
   * type : percent | fixed
   * value : int
-  * audience : public | assigned | students
+  * audience : public | students | assigned
   * once_per_nap_pass : boolean
   * active : boolean
   valid_until : date
@@ -138,17 +160,22 @@ entity settings {
   * key : text <<PK>>
   --
   * value : text
+  max_stay_minutes, unit_minutes,
+  reminder_minutes, reservation_deposit_h
 }
 
-users        |o--o| nap_passes : has
-users        ||--o{ password_resets
-nap_passes   ||--o{ sessions : uses
-locations    ||--|{ pods : contains
-pods         ||--o{ sessions : hosts
-pods         ||--o{ door_events
-users        |o--o{ door_events : manual by
-sessions     ||--o| payments : paid by
-discounts    |o--o{ sessions : applied to
-discounts    ||--o{ discount_assignments
-users        ||--o{ discount_assignments
+users          |o--o| nap_passes : has
+users          ||--o{ password_resets
+nap_passes     ||--o{ sessions : uses
+nap_passes     ||--o{ reservations : books
+locations      ||--|{ pods : contains
+locations      ||--o{ reservations : for
+pods           ||--o{ sessions : hosts
+pods           ||--o{ door_events
+users          |o--o{ door_events : manual by
+sessions       ||--o| payments : paid by
+reservations   |o--o| sessions : used by
+discounts      |o--o{ sessions : applied to
+discounts      ||--o{ discount_assignments
+users          ||--o{ discount_assignments
 @enduml

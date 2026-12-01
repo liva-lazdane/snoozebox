@@ -1,0 +1,27 @@
+@startuml SnoozeBox_Reservation_States
+' SnoozeBox – life cycle of a reservation (bonus, D-08, BR-18 to BR-25)
+title SnoozeBox – Reservation with a 100 Kč deposit
+hide empty description
+skinparam state {
+  BackgroundColor #FFF4D6
+  BorderColor #15123B
+}
+
+[*] --> active : reserve location + time\nand pay the deposit 100 Kč\n(account only, max. half of the pods)
+
+active --> used : NapPass scanned in the hold window\n(10 min before – 15 min after)
+active --> cancelled : napper cancels
+active --> no_show : nobody came until\n15 min after the start
+active --> failed : holder came, but\nevery pod is occupied
+
+used --> [*] : deposit is DEDUCTED\nfrom the stay price
+cancelled --> [*] : >= 1 h before: deposit refunded\nlater: deposit kept
+no_show --> [*] : deposit kept\n(not a complete loss)
+failed --> [*] : deposit refunded
+
+note right of active
+  Only ONE active reservation
+  per NapPass – the database
+  refuses a second one (BR-18).
+end note
+@enduml

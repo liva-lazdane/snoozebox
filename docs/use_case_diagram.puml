@@ -1,54 +1,59 @@
 @startuml SnoozeBox_UseCases
-' SnoozeBox – use case diagram (Step 1, v2)
+' SnoozeBox – use case diagram (v3: + reservations)
+title SnoozeBox – Use cases
 left to right direction
 skinparam packageStyle rectangle
 skinparam actorStyle awesome
 skinparam usecase {
-  BackgroundColor #F4F1FF
-  BorderColor #5B4BB7
+  BackgroundColor #FFF4D6
+  BorderColor #15123B
+}
+skinparam rectangle {
+  BorderColor #15123B
 }
 
 actor "Guest" as Guest
-actor "Napper\n(registered)" as Napper
+actor "Napper\n(account)" as Napper
 actor "Operator" as Operator
-actor "Pod terminal\n(virtual)" as Terminal <<system>>
+actor "Pod terminal" as Terminal <<system>>
 
 Napper -|> Guest
 Operator -|> Napper
 
 rectangle "SnoozeBox" {
   ' --- Guest ---
-  usecase "UC-01 Create NapPass" as UC01
-  usecase "Verify phone number\n(SMS code)" as UCphone
-  usecase "UC-03 Pay session" as UC03
-  usecase "Look up session\nby NapPass code" as UC03a
+  usecase "UC-01 Get NapPass" as UC01
+  usecase "Verify phone\n(SMS code)" as UCphone
+  usecase "UC-03 Pay stay" as UC03
+  usecase "Look up stay\nby NapPass code" as UC03a
   usecase "Apply discount code" as UC03b
-  usecase "See free pods\n& price list" as UCfree
+  usecase "See free pods\n& prices" as UCfree
   usecase "UC-04 Sign up" as UC04
   usecase "UC-05 Sign in" as UC05
   usecase "UC-06 Reset password" as UC06
-  usecase "Switch language CZ/EN" as UClang
 
-  ' --- Nap flow (with terminal) ---
+  ' --- Nap flow ---
   usecase "UC-02 Take a nap" as UC02
-  usecase "Enter pod\n(scan NapPass QR)" as UC02a
+  usecase "Enter pod\n(scan QR)" as UC02a
   usecase "Leave pod\n(door always opens)" as UC02b
-  usecase "Calculate price\n(day/night + long-stay)" as UC02c
+  usecase "Calculate price\n(day/night, long stay,\ndeposit)" as UC02c
 
   ' --- Napper ---
-  usecase "UC-07 View own history\n& discounts" as UC07
-  usecase "Show my NapPass QR" as UCqr
-  usecase "UC-08 Add ISIC card\n(student status)" as UC08
+  usecase "UC-07 History\n& discounts" as UC07
+  usecase "UC-08 Add ISIC\n(student)" as UC08
+  usecase "UC-16 Reserve pod\n(pay deposit)" as UC16
+  usecase "UC-17 Cancel\nreservation" as UC17
 
   ' --- Operator ---
   usecase "UC-09 Manage tariffs\n& long-stay steps" as UC09
-  usecase "UC-10 Manage discounts" as UC10
-  usecase "UC-11 Monitor live pod map" as UC11
-  usecase "UC-12 Mark pod clean" as UC12
-  usecase "UC-13 Set pod out of order" as UC13
-  usecase "UC-14 Open/close door manually" as UC14
+  usecase "UC-10 Manage\ndiscount codes" as UC10
+  usecase "UC-11 Live pod map" as UC11
+  usecase "UC-12 Mark clean" as UC12
+  usecase "UC-13 Out of order" as UC13
+  usecase "UC-14 Open/close door" as UC14
   usecase "Overstay alert\n(> 12 h)" as UCover
-  usecase "UC-15 View all sessions" as UC15
+  usecase "UC-15 All stays" as UC15
+  usecase "UC-18 See\nreservations" as UC18
 }
 
 Guest --> UC01
@@ -58,16 +63,17 @@ Guest --> UCfree
 Guest --> UC04
 Guest --> UC05
 Guest --> UC06
-Guest --> UClang
 
 Napper --> UC07
-Napper --> UCqr
 Napper --> UC08
+Napper --> UC16
+Napper --> UC17
 
 Operator --> UC09
 Operator --> UC10
 Operator --> UC11
 Operator --> UC15
+Operator --> UC18
 
 UC01 ..> UCphone : <<include>>
 UC04 ..> UCphone : <<include>>
@@ -84,9 +90,9 @@ UCover ..> UC11 : <<extend>>
 UC02a <-- Terminal
 UC02b <-- Terminal
 
-note bottom of UC02a
-  Door opens only if pod is free,
-  NapPass is not blocked and has
-  no other active stay (BR-01)
-end note
+legend bottom right
+  Enter pod: the door opens only if the pod is free, the NapPass
+  is not blocked and has no other running stay (BR-01).
+  With a reservation: any free pod of the location (FR-42).
+endlegend
 @enduml

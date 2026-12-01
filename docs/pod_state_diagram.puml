@@ -1,0 +1,36 @@
+@startuml SnoozeBox_Pod_States
+' SnoozeBox – states of a pod (BR-01, BR-02, BR-04, BR-05, BR-14, BR-20)
+title SnoozeBox – Pod states
+hide empty description
+skinparam state {
+  BackgroundColor #FFF4D6
+  BorderColor #15123B
+}
+
+state "free\n(green)" as free
+state "occupied\n(blue)" as occupied
+state "cleaning\n(amber)" as cleaning
+state "out_of_order\n(grey)" as out
+
+[*] --> free
+free --> occupied : NapPass scanned at the terminal\nBR-01: pod free, NapPass not blocked,\nno other running stay
+occupied --> cleaning : "Leave pod" – the door ALWAYS opens (BR-02)\nprice is calculated and saved
+cleaning --> free : operator: "cleaned" (BR-04)
+free --> out : operator (BR-05)
+cleaning --> out : operator (BR-05)
+out --> free : operator: back in service
+
+note right of occupied
+  > 12 h inside → overstay alert
+  on the operator's map (BR-14).
+  The operator cannot change
+  an occupied pod.
+end note
+
+note left of free
+  During a reservation's hold window
+  (10 min before – 15 min after),
+  free pods can be "reserved":
+  walk-ins are refused (BR-20, BR-21).
+end note
+@enduml

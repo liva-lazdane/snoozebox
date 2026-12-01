@@ -1,0 +1,43 @@
+@startuml SnoozeBox_Backend_Layers
+' SnoozeBox – how the backend code is organised (ADR-05)
+title SnoozeBox – Backend layers (src/be/src)
+skinparam componentStyle rectangle
+skinparam component {
+  BackgroundColor #FFF4D6
+  BorderColor #15123B
+}
+skinparam package {
+  BorderColor #15123B
+}
+
+actor "Browser /\nterminal" as Client
+
+package "app.js" {
+  component "middleware\nauth.js – cookie → req.user,\nrequireOperator, terminal key\nrate-limit.js – max. requests / IP\nerror-handler.js – { error: code }" as MW
+}
+
+package "routes/  (URLs only)" {
+  component "auth.js · nap-passes.js\npublic.js · sessions.js · me.js\noperator.js · terminal.js · health.js" as Routes
+}
+
+package "services/  (business rules BR-xx)" {
+  component "auth.js · phone.js · nap-passes.js\nsessions.js (price, discount, payment)\npods.js (map, terminal) · admin.js\naccount.js · reservations.js · pricing.js" as Services
+}
+
+package "repositories/  (SQL only)" {
+  component "users · nap-passes · verifications\nlocations · sessions · discounts\npricing · reservations" as Repos
+}
+
+package "lib/  (small helpers)" {
+  component "pricing.js (same as frontend)\npassword.js (scrypt) · token.js (JWT)\ncard.js · validate.js · random.js\nnotifier.js (SMS/e-mail stub)" as Lib
+}
+
+database "PostgreSQL" as DB
+
+Client --> MW : HTTP /api/...
+MW --> Routes
+Routes --> Services
+Services --> Repos
+Services ..> Lib
+Repos --> DB : parameterised SQL\n($1, $2 … – no SQL injection)
+@enduml

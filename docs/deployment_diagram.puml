@@ -1,41 +1,44 @@
 @startuml SnoozeBox_Deployment
-' SnoozeBox – deployment diagram (Step 2)
+' SnoozeBox – deployment diagram (v2: as built)
+title SnoozeBox – Deployment (Docker Compose)
 skinparam node {
-  BackgroundColor #F4F1FF
-  BorderColor #5B4BB7
+  BackgroundColor #FFF4D6
+  BorderColor #15123B
 }
 skinparam artifact {
   BackgroundColor #FFFFFF
 }
 
 node "Napper's phone / PC" as Client {
-  artifact "Web browser\n(HTML/CSS/JS pages)" as Browser
+  artifact "Browser\nhome, prices, pay,\nsign in/up, account" as Browser
 }
 
 node "Pod terminal (tablet)" as TerminalDevice {
-  artifact "Web browser\nterminal.html + camera" as TerminalPage
+  artifact "Browser\nterminal.html\n+ camera (jsQR)" as TerminalPage
 }
 
 node "Operator PC" as OperatorPC {
-  artifact "Web browser\ndashboard.html" as Dashboard
+  artifact "Browser\ndashboard.html" as Dashboard
 }
 
 node "Server (Docker host)" as Host {
-  node "Docker Compose: snoozebox" as Compose {
+  node "Docker Compose project: snoozebox" as Compose {
 
-    node "web\n<<container>>\nnginx (alpine)" as Web {
-      artifact "static frontend\n(src/fe)" as Static
+    node "web\n<<container>>\nnginx 1.29-alpine" as Web {
+      artifact "static frontend\nsrc/fe (HTML/CSS/JS)" as Static
       artifact "reverse proxy\n/api/* → api:3000" as Proxy
     }
 
-    node "api\n<<container>>\nNode.js LTS + Express" as Api {
-      artifact "routes → services →\nrepositories" as Layers
-      artifact "lib/pricing.js" as Pricing
-      artifact "notifier (SMS/e-mail stub\n→ server log)" as Notifier
+    node "api\n<<container>>\nNode.js 26 + Express 5" as Api {
+      artifact "routes → services →\nrepositories (SQL)" as Layers
+      artifact "lib/pricing.js\n(same file as frontend)" as Pricing
+      artifact "auth: scrypt + JWT cookie\nrate limit, terminal key" as Security
+      artifact "notifier: SMS / e-mail stub\n→ server log" as Notifier
     }
 
-    node "db\n<<container>>\nPostgreSQL" as Db {
-      database "snoozebox\n(tables)" as Schema
+    node "db\n<<container>>\nPostgreSQL 18-alpine" as Db {
+      database "snoozebox\n(16 tables)" as Schema
+      database "snoozebox_test\n(npm test)" as TestDb
     }
 
     storage "volume: pgdata" as Volume
@@ -43,16 +46,18 @@ node "Server (Docker host)" as Host {
 }
 
 Browser      --> Web : HTTP :8080
-TerminalPage --> Web : HTTP :8080\n(camera needs localhost/HTTPS)
+TerminalPage --> Web : HTTP :8080\n(camera: localhost / HTTPS only)
 Dashboard    --> Web : HTTP :8080\n(polling every 5 s)
 Proxy        --> Api : HTTP :3000\n(Docker network only)
-Layers       --> Db  : SQL / TCP :5432
-Db           --> Volume : stores data files
+Layers       --> Schema : SQL / TCP :5432
+Db           --> Volume : data files
 
 note right of Db
   Port 5432 published only on
   127.0.0.1 (not reachable
-  from other computers)
+  from other computers).
+  initdb: 001 tables,
+  002 demo data, 003 reservations
 end note
 
 note bottom of Api

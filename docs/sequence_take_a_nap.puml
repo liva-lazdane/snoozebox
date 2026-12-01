@@ -1,0 +1,49 @@
+@startuml SnoozeBox_Sequence_TakeANap
+' SnoozeBox – UC-02 Take a nap + UC-03 Pay: what happens between the parts
+title SnoozeBox – Take a nap (enter → leave → pay)
+autonumber
+skinparam sequence {
+  ParticipantBackgroundColor #FFF4D6
+  ParticipantBorderColor #15123B
+  LifeLineBorderColor #15123B
+}
+
+actor "Napper" as N
+participant "Pod terminal\nterminal.html" as T
+participant "nginx\n(web)" as W
+participant "Express API\n(api)" as A
+database "PostgreSQL\n(db)" as D
+
+== Enter (FR-31, BR-01) ==
+N -> T : shows NapPass QR code
+T -> T : jsQR reads "NP-7K3QX9"
+T -> W : POST /api/terminal/pods/401/enter
+W -> A : forwards /api/...
+A -> D : BEGIN + lock the pod (FOR UPDATE)
+A -> D : NapPass exists? unpaid stay?\nrunning stay? reservation?
+alt all checks OK
+  A -> D : INSERT stay, pod = occupied,\ndoor event, COMMIT
+  A --> T : 200 { door: "open" }
+  T --> N : green screen "Door open – sleep well!"
+else NapPass blocked (BR-03)
+  A -> D : ROLLBACK
+  A --> T : 409 { error: "nappass_blocked" }
+  T --> N : red screen + QR code to pay
+end
+
+== Leave (FR-32, BR-02) ==
+N -> T : presses "Leave pod"
+T -> A : POST /api/terminal/pods/401/exit (via nginx)
+A -> A : pricing.js: day/night tariff,\nlong-stay discount, minus deposit
+A -> D : end stay + save price,\npod = cleaning, COMMIT
+A --> T : 200 { door: "open", price }
+T --> N : "Goodbye" + price + QR to pay
+
+== Pay (FR-03, BR-09 to BR-13) ==
+N -> W : pay.html – NapPass code, discount, card
+W -> A : POST /api/sessions/{id}/payment
+A -> D : lock the stay (no double payment)
+A -> A : check discount + card format
+A -> D : status = paid, payment\n(last 4 card digits only), COMMIT
+A --> N : "Paid – your NapPass is active again"
+@enduml

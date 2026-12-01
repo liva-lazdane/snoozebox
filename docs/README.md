@@ -23,7 +23,7 @@ Brno hlavní nádraží and a university campus.
 | 5e | Switch the frontend to the real API (`USE_MOCK = false`) | [../src/fe/js/config.js](../src/fe/js/config.js) | ✅ done – all pages checked end-to-end in Chrome (48 checks) |
 | ⭐ R1 | Bonus: reservations – rules, database, backend, tests | [01_requirements.md](01_requirements.md) BR-18 to BR-25, [003_reservations.sql](../docker/postgres/initdb/003_reservations.sql), [reservations.test.js](../src/be/test/api/reservations.test.js) | ✅ done |
 | ⭐ R2 | Bonus: reservations – screens (account, pay, dashboard, terminal) | – | ⏳ |
-| 6 | Presentation material | – | ⏳ |
+| 6 | Presentation material | [06_presentation.md](06_presentation.md), [diagrams/](diagrams/), [screenshots/](screenshots/) | 🟡 guide + pictures ready |
 
 ### Step 4c – pages
 
@@ -45,6 +45,26 @@ Important decisions and changes are logged so the process can be presented:
 - Decisions log D-01 to D-07 in [01_requirements.md](01_requirements.md), section 12
   (12 h max stay, long-stay discount, ISIC, one NapPass per phone, Czech market, no cooldown, reservations as bonus).
 - Design v2 ("night travel" theme) after feedback that v1 looked too generic – see [04b_ui_design.md](04b_ui_design.md).
+
+## Diagrams
+
+The **code** of each diagram is a `.puml` file in this folder; the **pictures** are in [diagrams/](diagrams/).
+
+| Diagram | Code | Picture | Use it for |
+|---|---|---|---|
+| Use cases | [use_case_diagram.puml](use_case_diagram.puml) | [SnoozeBox_UseCases.png](diagrams/SnoozeBox_UseCases.png) | who does what |
+| Deployment | [deployment_diagram.puml](deployment_diagram.puml) | [SnoozeBox_Deployment.png](diagrams/SnoozeBox_Deployment.png) | architecture, Docker |
+| Database (ERD) | [erd_diagram.puml](erd_diagram.puml) | [SnoozeBox_ERD.png](diagrams/SnoozeBox_ERD.png) | data model |
+| Pod states | [pod_state_diagram.puml](pod_state_diagram.puml) | [SnoozeBox_Pod_States.png](diagrams/SnoozeBox_Pod_States.png) | business rules |
+| Take a nap (sequence) | [sequence_take_a_nap.puml](sequence_take_a_nap.puml) | [SnoozeBox_Sequence_TakeANap.png](diagrams/SnoozeBox_Sequence_TakeANap.png) | how the parts talk |
+| Reservation life cycle | [reservation_state_diagram.puml](reservation_state_diagram.puml) | [SnoozeBox_Reservation_States.png](diagrams/SnoozeBox_Reservation_States.png) | bonus feature |
+| Backend layers | [backend_layers_diagram.puml](backend_layers_diagram.puml) | [SnoozeBox_Backend_Layers.png](diagrams/SnoozeBox_Backend_Layers.png) | code structure |
+
+**Re-create all pictures** after changing a `.puml` file (Docker running, from the project folder):
+```powershell
+docker run --rm -v "${PWD}/docs:/data" plantuml/plantuml:1.2025.4 -tpng -o /data/diagrams "/data/*.puml"
+```
+Use `-tsvg` instead of `-tpng` for sharp pictures at any size.
 
 ## How to view the PlantUML diagrams
 
