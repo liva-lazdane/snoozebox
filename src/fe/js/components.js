@@ -38,6 +38,7 @@ class SbHeader extends HTMLElement {
           <nav class="site-nav" aria-label="${t('nav.label')}">
             ${link('prices.html', 'nav.prices')}
             ${link('pay.html', 'nav.pay')}
+            <a href="account.html#reservations">${t('nav.reserve')}</a>
             ${currentUser?.role === 'operator' ? link('dashboard.html', 'nav.dashboard') : ''}
             ${currentUser ? link('account.html', 'nav.account') : link('sign_in.html', 'nav.signIn')}
             <div class="lang-switch" role="group" aria-label="${t('nav.language')}">

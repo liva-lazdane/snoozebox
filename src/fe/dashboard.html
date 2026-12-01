@@ -27,6 +27,7 @@
         <button role="tab" id="tab-sessions" aria-controls="panel-sessions" data-tab="sessions" data-i18n="dash.tabSessions"></button>
         <button role="tab" id="tab-prices" aria-controls="panel-prices" data-tab="prices" data-i18n="dash.tabPrices"></button>
         <button role="tab" id="tab-discounts" aria-controls="panel-discounts" data-tab="discounts" data-i18n="dash.tabDiscounts"></button>
+        <button role="tab" id="tab-reservations" aria-controls="panel-reservations" data-tab="reservations" data-i18n="res.tab"></button>
         <button role="tab" id="tab-students" aria-controls="panel-students" data-tab="students" data-i18n="dash.tabStudents"></button>
       </div>
     </div>
@@ -142,6 +143,29 @@
               </tr>
             </thead>
             <tbody id="discounts-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== Reservations (bonus FR-43) ===================== -->
+    <section role="tabpanel" id="panel-reservations" aria-labelledby="tab-reservations" hidden>
+      <div class="card">
+        <h2 data-i18n="res.dashTitle"></h2>
+        <p class="muted" data-i18n="res.dashText"></p>
+        <div class="table-wrap">
+          <table class="dash-table">
+            <thead>
+              <tr>
+                <th scope="col" data-i18n="res.colTime"></th>
+                <th scope="col" data-i18n="dash.colPlace"></th>
+                <th scope="col">NapPass</th>
+                <th scope="col" data-i18n="res.colPerson"></th>
+                <th scope="col" class="num" data-i18n="res.colDeposit"></th>
+                <th scope="col" data-i18n="dash.colStatus"></th>
+              </tr>
+            </thead>
+            <tbody id="reservations-body"></tbody>
           </table>
         </div>
       </div>

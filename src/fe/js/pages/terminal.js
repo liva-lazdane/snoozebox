@@ -156,7 +156,10 @@ $('leave').addEventListener('click', async () => {
       const end = new Date(session.endedAt);
       $('bye-duration').textContent = `${formatDuration(end - new Date(session.startedAt))} · ${t('prices.units', { n: session.price.units })}`;
       $('bye-price').textContent = formatCZK(session.price.totalH);
-      $('bye-note').textContent = t(session.status === 'free' ? 'terminal.byeFree' : 'terminal.byePay');
+      $('bye-note').textContent = [
+        session.price.depositH ? t('res.depositDeducted', { deposit: formatCZK(session.price.depositH) }) : '',
+        t(session.status === 'free' ? 'terminal.byeFree' : 'terminal.byePay'),
+      ].filter(Boolean).join(' ');
       $('bye-qr').setAttribute('code', `${location.origin}/pay.html?code=${encodeURIComponent(session.napPassCode)}`);
     }
     backAfter(30_000);

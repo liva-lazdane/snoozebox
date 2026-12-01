@@ -22,7 +22,9 @@ export async function findById(id, db = pool, { forUpdate = false } = {}) {
 }
 
 export async function listByNapPass(napPassId, db = pool) {
-  const { rows } = await db.query(`${SELECT} WHERE r.nap_pass_id = $1 ORDER BY r.starts_at DESC LIMIT 20`, [napPassId]);
+  // the active one first, then the most recently made ones
+  const { rows } = await db.query(
+    `${SELECT} WHERE r.nap_pass_id = $1 ORDER BY (r.status = 'active') DESC, r.created_at DESC LIMIT 20`, [napPassId]);
   return rows;
 }
 

@@ -176,3 +176,21 @@ export function terminalEnter(podId, napPassCode) {
 export function terminalExit(podId) {
   return request('POST', `/api/terminal/pods/${podId}/exit`);
 }
+
+// ---- Reservations (bonus) ----
+
+export function getMyReservations() {
+  return request('GET', '/api/me/reservations');
+}
+
+export function createReservation({ locationId, startsAt, card }) {
+  return request('POST', '/api/me/reservations', { locationId, startsAt, card });
+}
+
+export function cancelReservation(id) {
+  return request('DELETE', `/api/me/reservations/${id}`);
+}
+
+export function getAllReservations() {
+  return request('GET', '/api/operator/reservations');
+}

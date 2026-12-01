@@ -175,3 +175,5 @@
   /* not enough room: the number "3 / 6" already says the same as the dots */
   .board th:nth-child(2), .board td:nth-child(2) { display: none; }
 }
+
+.reserve-hint { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 22px; font-weight: 600; }

@@ -73,6 +73,45 @@
       </div>
 
       <div class="account-col">
+        <!-- Reservations with a deposit (bonus FR-40, FR-41) -->
+        <section class="card" id="reservations" aria-labelledby="res-title">
+          <h2 id="res-title" style="font-size:1.4rem" data-i18n="res.title"></h2>
+          <p class="muted" id="res-rules"></p>
+          <ul class="res-list" id="res-list"></ul>
+
+          <form id="res-form" novalidate>
+            <h3 class="res-subtitle" data-i18n="res.newTitle"></h3>
+            <div class="card-grid">
+              <div class="field">
+                <label for="res-location" data-i18n="dash.filterLocation"></label>
+                <select id="res-location"></select>
+              </div>
+              <div class="field">
+                <label for="res-time" data-i18n="res.when"></label>
+                <select id="res-time"></select>
+              </div>
+            </div>
+            <div class="card-grid" style="margin-top:12px">
+              <div class="field full">
+                <label for="res-card" data-i18n="pay.cardNumber"></label>
+                <input id="res-card" inputmode="numeric" autocomplete="cc-number" placeholder="4111 1111 1111 1111" maxlength="19">
+              </div>
+              <div class="field">
+                <label for="res-expiry" data-i18n="pay.cardExpiry"></label>
+                <input id="res-expiry" inputmode="numeric" autocomplete="cc-exp" placeholder="MM/RR" maxlength="5">
+              </div>
+              <div class="field">
+                <label for="res-cvc" data-i18n="pay.cardCvc"></label>
+                <input id="res-cvc" inputmode="numeric" autocomplete="cc-csc" placeholder="123" maxlength="3">
+              </div>
+            </div>
+            <p class="form-error" id="res-error" role="alert" style="margin-top:12px"></p>
+            <button type="submit" class="btn btn-primary btn-block" id="res-submit" style="margin-top:12px"></button>
+            <p class="secure-note" data-i18n="pay.stubNote"></p>
+          </form>
+          <p class="notice" id="res-blocked" hidden></p>
+        </section>
+
         <!-- My discounts (FR-12) -->
         <section class="card" aria-labelledby="disc-title">
           <h2 id="disc-title" style="font-size:1.4rem" data-i18n="account.discountsTitle"></h2>

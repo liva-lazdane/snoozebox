@@ -13,7 +13,8 @@
     "pay": "Pay",
     "signIn": "Sign in",
     "account": "My account",
-    "dashboard": "Dashboard"
+    "dashboard": "Dashboard",
+    "reserve": "Reserve"
   },
   "footer": {
     "tagline": "Quiet sleep on the go.",
@@ -50,7 +51,9 @@
     "step4": "Leave any time and pay online by card.",
     "priceTitle": "From {price}",
     "priceText": "per 15 minutes. A whole night costs less than an airport hotel.",
-    "priceLink": "See prices"
+    "priceLink": "See prices",
+    "reserveHint": "Know in advance that you will need a pod? Reserve it – the 100 CZK deposit is deducted from the price.",
+    "reserveButton": "Reserve a pod"
   },
   "napPass": {
     "title": "Get your NapPass",
@@ -123,7 +126,9 @@
     "rule4Title": "12 hours max",
     "rule4": "One stay lasts at most 12 hours. After paying you can start a new one right away.",
     "codeStudent": "−20 % for students with a verified ISIC card in their account.",
-    "codeFirst": "−50 CZK off your first stay. Once per NapPass."
+    "codeFirst": "−50 CZK off your first stay. Once per NapPass.",
+    "rule5Title": "Reservations with a deposit",
+    "rule5": "The 100 CZK deposit is deducted from the price of your stay. Free cancellation until 1 h before; if you do not come, the deposit is kept."
   },
   "pay": {
     "pageTitle": "Pay for your stay – SnoozeBox",
@@ -218,7 +223,17 @@
     "user_not_found": "Account not found.",
     "nappass_blocked": "Please pay your last stay first.",
     "nappass_in_use": "You are already in another pod with this NapPass.",
-    "pod_not_available": "This pod is not free right now."
+    "pod_not_available": "This pod is not free right now.",
+    "reservation_time_invalid": "Choose a time in 15-minute steps, 15 minutes to 24 hours ahead.",
+    "reservation_exists": "You already have an active reservation.",
+    "reservation_full": "Everything is reserved at this place and time. Try another time or place.",
+    "reservation_not_found": "Reservation not found.",
+    "reservation_not_cancellable": "This reservation can no longer be cancelled.",
+    "reservation_failed": "All pods are occupied – the reservation failed and your deposit was refunded.",
+    "pod_reserved": "This pod is held for a reservation right now. Please try again shortly.",
+    "no_nap_pass": "Your account has no NapPass.",
+    "location_not_found": "Location not found.",
+    "not_available_in_mock": "Reservations only work with the real backend (USE_MOCK = false)."
   },
   "auth": {
     "show": "Show",
@@ -453,5 +468,44 @@
     "useOther": "Please use another free pod.",
     "autoUpdate": "This screen updates by itself.",
     "demoCodes": "Demo:"
+  },
+  "res": {
+    "title": "Reservations",
+    "rules": "The {deposit} deposit is deducted from the price of your stay. We hold a pod for you from {before} min before until {after} min after the start – open any free pod at the location. Free cancellation until {free} h before; later or if you do not come, the deposit is kept.",
+    "newTitle": "New reservation",
+    "when": "When",
+    "submit": "Reserve and pay the {deposit} deposit",
+    "today": "Today",
+    "tomorrow": "Tomorrow",
+    "none": "No reservations yet.",
+    "blockedNote": "Please pay your last stay first – then you can reserve.",
+    "oneAtATime": "You can have only one active reservation at a time.",
+    "stActive": "Active",
+    "stUsed": "Used",
+    "stCancelled": "Cancelled",
+    "stNoShow": "Not used",
+    "stFailed": "Failed",
+    "activeMeta": "A pod is held for you {from}–{until} · the {deposit} deposit is deducted from the price",
+    "depositRefunded": "Deposit of {deposit} refunded.",
+    "depositUsed": "Deposit of {deposit} deducted from the stay.",
+    "depositKept": "Deposit of {deposit} kept.",
+    "cancelFree": "Cancel (deposit refunded)",
+    "cancelPaid": "Cancel (the {deposit} deposit is kept)",
+    "reallyCancel": "Really cancel?",
+    "cancelledRefunded": "Reservation cancelled – {deposit} deposit refunded.",
+    "cancelledKept": "Reservation cancelled – the {deposit} deposit is kept.",
+    "created": "Reserved: {place}, {time}. At the location, scan your NapPass at any free pod.",
+    "depositLine": "Deposit (reservation)",
+    "stampDeposit": "Paid by deposit",
+    "depositDeducted": "The {deposit} deposit was deducted.",
+    "tab": "Reservations",
+    "podReserved": "Reserved",
+    "dashTitle": "Reservations",
+    "dashText": "Active reservations and those closed in the last 24 hours.",
+    "colTime": "Start",
+    "colDeposit": "Deposit",
+    "refundedShort": "deposit refunded",
+    "keptShort": "deposit kept",
+    "colPerson": "Name"
   }
 }

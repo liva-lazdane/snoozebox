@@ -13,7 +13,8 @@
     "pay": "Zaplatit",
     "signIn": "Přihlásit se",
     "account": "Můj účet",
-    "dashboard": "Dashboard"
+    "dashboard": "Dashboard",
+    "reserve": "Rezervace"
   },
   "footer": {
     "tagline": "Klidný spánek na cestách.",
@@ -50,7 +51,9 @@
     "step4": "Odejděte kdykoli a zaplaťte online kartou.",
     "priceTitle": "Už od {price}",
     "priceText": "za 15 minut. Celá noc vyjde levněji než hotel na letišti.",
-    "priceLink": "Zobrazit ceník"
+    "priceLink": "Zobrazit ceník",
+    "reserveHint": "Víte předem, že budete kabinu potřebovat? Rezervujte si ji – záloha 100 Kč se odečte z ceny.",
+    "reserveButton": "Rezervovat kabinu"
   },
   "napPass": {
     "title": "Získat NapPass",
@@ -123,7 +126,9 @@
     "rule4Title": "Nejvýše 12 hodin",
     "rule4": "Jeden pobyt trvá max. 12 hodin. Po zaplacení můžete hned znovu.",
     "codeStudent": "−20 % pro studenty s ověřeným ISIC v účtu.",
-    "codeFirst": "−50 Kč z prvního pobytu. Jednou na NapPass."
+    "codeFirst": "−50 Kč z prvního pobytu. Jednou na NapPass.",
+    "rule5Title": "Rezervace se zálohou",
+    "rule5": "Záloha 100 Kč se odečte z ceny pobytu. Zrušení zdarma do 1 h před začátkem, při nedostavení záloha propadá."
   },
   "pay": {
     "pageTitle": "Zaplatit pobyt – SnoozeBox",
@@ -218,7 +223,17 @@
     "user_not_found": "Účet nenalezen.",
     "nappass_blocked": "Nejdřív prosím zaplaťte svůj poslední pobyt.",
     "nappass_in_use": "S tímto NapPassem už jste v jiné kabině.",
-    "pod_not_available": "Tato kabina teď není volná."
+    "pod_not_available": "Tato kabina teď není volná.",
+    "reservation_time_invalid": "Vyberte čas v 15minutových krocích, 15 minut až 24 hodin dopředu.",
+    "reservation_exists": "Už máte jednu aktivní rezervaci.",
+    "reservation_full": "V tento čas je na tomto místě všechno zarezervováno. Zkuste jiný čas nebo místo.",
+    "reservation_not_found": "Rezervace nenalezena.",
+    "reservation_not_cancellable": "Tuto rezervaci už nelze zrušit.",
+    "reservation_failed": "Všechny kabiny jsou obsazené – rezervace se nezdařila a záloha vám byla vrácena.",
+    "pod_reserved": "Tato kabina je teď držena pro rezervaci. Zkuste to prosím za chvíli.",
+    "no_nap_pass": "K účtu nemáte NapPass.",
+    "location_not_found": "Místo nenalezeno.",
+    "not_available_in_mock": "Rezervace fungují jen se skutečným backendem (USE_MOCK = false)."
   },
   "auth": {
     "show": "Zobrazit",
@@ -453,5 +468,44 @@
     "useOther": "Použijte prosím jinou volnou kabinu.",
     "autoUpdate": "Obrazovka se sama aktualizuje.",
     "demoCodes": "Demo:"
+  },
+  "res": {
+    "title": "Rezervace",
+    "rules": "Záloha {deposit} se odečte z ceny pobytu. Kabinu vám držíme {before} min před až {after} min po začátku – otevřete libovolnou volnou kabinu na místě. Zrušení zdarma do {free} h předem, jinak a při nedostavení záloha propadá.",
+    "newTitle": "Nová rezervace",
+    "when": "Kdy",
+    "submit": "Rezervovat a zaplatit zálohu {deposit}",
+    "today": "Dnes",
+    "tomorrow": "Zítra",
+    "none": "Zatím žádné rezervace.",
+    "blockedNote": "Nejdřív zaplaťte svůj poslední pobyt – potom můžete rezervovat.",
+    "oneAtATime": "Najednou můžete mít jen jednu aktivní rezervaci.",
+    "stActive": "Aktivní",
+    "stUsed": "Využita",
+    "stCancelled": "Zrušena",
+    "stNoShow": "Nevyužita",
+    "stFailed": "Nezdařila se",
+    "activeMeta": "Kabina je pro vás držena {from}–{until} · záloha {deposit} se odečte z ceny",
+    "depositRefunded": "Záloha {deposit} vrácena.",
+    "depositUsed": "Záloha {deposit} odečtena z ceny pobytu.",
+    "depositKept": "Záloha {deposit} propadla.",
+    "cancelFree": "Zrušit (záloha se vrátí)",
+    "cancelPaid": "Zrušit (záloha {deposit} propadne)",
+    "reallyCancel": "Opravdu zrušit?",
+    "cancelledRefunded": "Rezervace zrušena – záloha {deposit} vrácena.",
+    "cancelledKept": "Rezervace zrušena – záloha {deposit} propadla.",
+    "created": "Rezervováno: {place}, {time}. Na místě naskenujte NapPass u libovolné volné kabiny.",
+    "depositLine": "Záloha (rezervace)",
+    "stampDeposit": "Uhrazeno zálohou",
+    "depositDeducted": "Záloha {deposit} byla odečtena.",
+    "tab": "Rezervace",
+    "podReserved": "Rezervováno",
+    "dashTitle": "Rezervace",
+    "dashText": "Aktivní rezervace a rezervace ukončené za posledních 24 hodin.",
+    "colTime": "Začátek",
+    "colDeposit": "Záloha",
+    "refundedShort": "záloha vrácena",
+    "keptShort": "záloha propadla",
+    "colPerson": "Jméno"
   }
 }

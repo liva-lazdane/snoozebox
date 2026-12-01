@@ -126,3 +126,7 @@
   .toolbar .field { min-width: 0; flex: 1; }
   .toolbar-sum { margin: 0; width: 100%; }
 }
+
+/* free pod held for a reservation (bonus BR-20) */
+.pod.reserved { border-top-color: var(--moon-dark); background: var(--moon-soft); }
+.pod.reserved .pod-state { color: #8a5a00; }

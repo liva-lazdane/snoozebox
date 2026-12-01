@@ -103,10 +103,12 @@ function render() {
   lines.append(line(t('prices.lineTariff'), p.basePriceH));
   if (p.longStayOffH) lines.append(line(t('prices.lineLong'), p.longStayOffH, { minus: true }));
   if (p.discountOffH) lines.append(line(session.discountCode || t('pay.discount'), p.discountOffH, { minus: true }));
+  if (p.depositH) lines.append(line(t('res.depositLine'), Math.min(p.depositH, p.subtotalH - p.discountOffH), { minus: true }));
   lines.append(line(session.status === 'open' ? t('pay.runningTotal') : t('prices.lineTotal'), p.totalH, { cls: 'total' }));
 
   if (session.status === 'paid' || session.status === 'free') {
-    f('stamp').innerHTML = `<div class="stamp">${t(session.status === 'free' ? 'pay.stampFree' : 'pay.stampPaid')}</div>`;
+    const stamp = session.status === 'paid' ? 'pay.stampPaid' : (p.depositH ? 'res.stampDeposit' : 'pay.stampFree');
+    f('stamp').innerHTML = `<div class="stamp">${t(stamp)}</div>`;
     f('banner').innerHTML = `<p class="muted small" style="margin:0 0 14px">${t('pay.paidAt', { date: formatDate(session.paidAt), time: formatTime(session.paidAt) })}</p>`;
   } else if (session.status === 'open') {
     f('banner').innerHTML = `<div class="status-banner inside">${t('pay.inside')}</div>`;

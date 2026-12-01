@@ -31,7 +31,10 @@ function start() {
   setInterval(tick, 10_000);
 
   // ---- tabs (remembered in the address: dashboard.html#prices) ----
-  const loaders = { map: loadMap, sessions: loadSessions, prices: loadPrices, discounts: loadDiscounts, students: loadStudents };
+  const loaders = {
+    map: loadMap, sessions: loadSessions, prices: loadPrices, discounts: loadDiscounts,
+    reservations: loadReservations, students: loadStudents,
+  };
   function openTab(name) {
     if (!loaders[name]) name = 'map';
     document.querySelectorAll('[role=tab]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === name)));
@@ -41,6 +44,8 @@ function start() {
   }
   document.querySelectorAll('[role=tab]').forEach((b) => b.addEventListener('click', () => openTab(b.dataset.tab)));
   openTab(location.hash.slice(1));
+  // a link like dashboard.html#reservations while already on the dashboard
+  window.addEventListener('hashchange', () => openTab(location.hash.slice(1)));
 
   // live map refresh every 5 s while that tab is open
   setInterval(() => { if (!$('panel-map').hidden) loadMap(); }, REFRESH_MS);
@@ -106,11 +111,13 @@ async function loadMap() {
     const grid = el('div', 'pods');
     for (const pod of loc.pods) {
       const over = pod.session?.overstay;
-      const b = el('button', `pod ${pod.state}${over ? ' overstay' : ''}`);
+      const b = el('button', `pod ${pod.state}${over ? ' overstay' : ''}${pod.reserved ? ' reserved' : ''}`);
       b.type = 'button';
+      const stateLabel = over ? `⏰ ${t('dash.state.overstay')}`
+        : pod.reserved ? `📌 ${t('res.podReserved')}` : `${STATE_ICON[pod.state]} ${stateText(pod.state)}`;
       b.append(
         el('span', 'pod-label', pod.label),
-        el('span', 'pod-state', over ? `⏰ ${t('dash.state.overstay')}` : `${STATE_ICON[pod.state]} ${stateText(pod.state)}`),
+        el('span', 'pod-state', stateLabel),
         el('span', 'pod-sub', pod.session
           ? formatDuration(pod.session.minutes * 60_000)
           : t('dash.since', { time: formatTime(pod.stateChangedAt) })),
@@ -453,6 +460,36 @@ function openDiscount(d) {
   $('discount-error').textContent = '';
   $('discount-dialog')._sync();
   $('discount-dialog').showModal();
+}
+
+// ============================================================================
+// Reservations (bonus FR-43)
+// ============================================================================
+const RES_STATUS = {
+  active: ['badge-occupied', 'res.stActive'], used: ['badge-free', 'res.stUsed'],
+  cancelled: ['badge-none', 'res.stCancelled'], no_show: ['badge-alert', 'res.stNoShow'], failed: ['badge-out', 'res.stFailed'],
+};
+
+async function loadReservations() {
+  const list = await api.getAllReservations();
+  $('reservations-body').replaceChildren(...(list.length ? list.map((r) => {
+    const tr = el('tr');
+    const [badge, label] = RES_STATUS[r.status];
+    const status = el('td');
+    status.append(el('span', `badge ${badge}`, t(label)));
+    if (r.status !== 'active' && r.status !== 'used') {
+      status.append(el('div', 'small muted', t(r.refunded ? 'res.refundedShort' : 'res.keptShort')));
+    }
+    tr.append(
+      el('td', 'nowrap', `${formatDate(r.startsAt)} ${formatTime(r.startsAt)}`),
+      el('td', '', r.locationName),
+      el('td', 'mono', r.napPassCode),
+      el('td', '', r.userName ?? '–'),
+      el('td', 'num nowrap', formatCZK(r.depositH)),
+      status,
+    );
+    return tr;
+  }) : [(() => { const tr = el('tr'); const td = el('td', 'muted', t('res.none')); td.colSpan = 6; tr.append(td); return tr; })()]));
 }
 
 // ============================================================================

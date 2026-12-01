@@ -680,3 +680,12 @@ export async function terminalExit(podId) {
   saveDb();
   return { door: 'open', session: present(session) };
 }
+
+// ============================================================================
+// Reservations (bonus) – only with the real backend (USE_MOCK = false)
+// ============================================================================
+const notInMock = async () => { await delay(100); throw new ApiError('not_available_in_mock', 501); };
+export const getMyReservations = notInMock;
+export const createReservation = notInMock;
+export const cancelReservation = notInMock;
+export const getAllReservations = notInMock;

@@ -243,3 +243,18 @@
   .history li { grid-template-columns: 1fr auto; }
   .h-date { grid-column: 1 / -1; }
 }
+
+/* ---------- Reservations on the account page (bonus) ---------- */
+.res-list { list-style: none; padding: 0; margin: 0 0 8px; display: grid; gap: 10px; }
+.res-list li { border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; }
+.res-when { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.res-place { font-weight: 600; margin-top: 2px; }
+.res-meta { margin: 4px 0 6px; }
+.res-subtitle { font-family: var(--font-body); font-size: 1rem; font-weight: 800; margin: 18px 0 10px; border-top: 2px dashed var(--line); padding-top: 16px; }
+#res-form .card-grid { grid-template-columns: 1fr 1fr; }
+@media (max-width: 860px) { #res-form .card-grid { grid-template-columns: 1fr; } }
+.reserve-hint { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 18px; font-weight: 600; }
+
+/* long location names must not make the page wider than a phone */
+.card-grid > * { min-width: 0; }
+#res-form select, #res-form input { width: 100%; min-width: 0; }

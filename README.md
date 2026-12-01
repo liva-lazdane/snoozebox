@@ -18,8 +18,9 @@ Student project. Full documentation: [docs/](docs/README.md)
 | | Look up a stay by NapPass code and pay by card, with a discount code | `pay.html` |
 | | Sign up, sign in, forgot / reset password | `sign_up.html`, `sign_in.html`, … |
 | **Napper** (account) | My NapPass, student status (ISIC), my discounts, history of stays | `account.html` |
+| | ⭐ **Reserve a pod** with a 100 Kč deposit (deducted from the stay), cancel free until 1 h before | menu *Rezervace* → `account.html` |
 | **Operator** | Live pod map with overstay alerts, mark clean / out of order, open/close door | `dashboard.html` |
-| | All stays, tariffs, long-stay steps, max. stay, discount codes, students | `dashboard.html` |
+| | All stays, tariffs, long-stay steps, max. stay, discount codes, reservations, students | `dashboard.html` |
 | **Pod terminal** (simulated, operator only) | Scan NapPass with the camera → door opens; leave → price, pod goes to cleaning | `terminal.html` |
 
 All pages are in **Czech and English** (switch CZ · EN in the header) and work on phones.
