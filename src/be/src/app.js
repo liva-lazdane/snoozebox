@@ -10,6 +10,8 @@ import { napPassRouter } from './routes/nap-passes.js';
 import { publicRouter } from './routes/public.js';
 import { sessionRouter } from './routes/sessions.js';
 import { meRouter } from './routes/me.js';
+import { operatorRouter } from './routes/operator.js';
+import { terminalRouter } from './routes/terminal.js';
 
 export const app = express();
 
@@ -32,6 +34,8 @@ app.use('/api/nap-passes', napPassRouter);
 app.use('/api', publicRouter);
 app.use('/api/sessions', sessionRouter);
 app.use('/api/me', meRouter);
+app.use('/api/operator', operatorRouter);
+app.use('/api/terminal', terminalRouter);
 
 // Unknown /api/... address
 app.use('/api', (req, res, next) => next(notFound('not_found')));

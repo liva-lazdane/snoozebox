@@ -3,7 +3,8 @@ import { pool } from '../db.js';
 
 // "expired" is calculated in Prague time: the code works until the end of valid_until
 const SELECT = `
-  SELECT d.*, (d.valid_until IS NOT NULL AND d.valid_until < (now() AT TIME ZONE 'Europe/Prague')::date) AS expired,
+  SELECT d.*, to_char(d.valid_until, 'YYYY-MM-DD') AS valid_until_text,   -- as text: no time zone shift
+         (d.valid_until IS NOT NULL AND d.valid_until < (now() AT TIME ZONE 'Europe/Prague')::date) AS expired,
          COALESCE((SELECT array_agg(u.email ORDER BY u.email) FROM discount_assignments a JOIN users u ON u.id = a.user_id
                    WHERE a.discount_id = d.id), '{}') AS assigned_emails
   FROM discounts d`;
