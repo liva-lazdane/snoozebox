@@ -11,6 +11,7 @@ const UNIQUE_CONSTRAINTS = {
   sessions_one_open_per_pod: [409, 'pod_not_available'],
   sessions_one_open_per_nap_pass: [409, 'nappass_in_use'],
   discounts_code_key: [409, 'discount_code_taken'],
+  reservations_one_active_per_nap_pass: [409, 'reservation_exists'],
 };
 
 // eslint-disable-next-line no-unused-vars

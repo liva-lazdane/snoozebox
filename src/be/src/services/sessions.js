@@ -2,6 +2,7 @@
 import { withTransaction } from '../db.js';
 import { calculatePrice, applyDiscount } from '../lib/pricing.js';
 import { badRequest, conflict, notFound } from '../lib/errors.js';
+import { checkCard } from '../lib/card.js';
 import * as validate from '../lib/validate.js';
 import * as sessions from '../repositories/sessions.js';
 import * as napPasses from '../repositories/nap-passes.js';
@@ -17,15 +18,16 @@ import { getPricing } from './pricing.js';
 export function present(row, pricing, discount = null) {
   const end = row.ended_at ?? new Date();
   const minutes = Math.floor((end - row.started_at) / 60_000);
+  const depositH = row.deposit_h ?? 0;          // BR-19: paid with the reservation, deducted here
   let price;
   if (row.ended_at) {
     const subtotalH = row.base_price_h - row.long_stay_off_h;
     const base = { units: row.units, basePriceH: row.base_price_h, longStayOffH: row.long_stay_off_h, subtotalH };
     price = discount
-      ? { ...base, ...applyDiscount(subtotalH, discount) }
-      : { ...base, discountOffH: row.discount_off_h, totalH: row.final_price_h };
+      ? withDeposit({ ...base, ...applyDiscount(subtotalH, discount) }, depositH)
+      : { ...base, discountOffH: row.discount_off_h, depositH, totalH: row.final_price_h };
   } else {
-    price = calculatePrice({ start: row.started_at, end, pricing });
+    price = withDeposit(calculatePrice({ start: row.started_at, end, pricing }), depositH);
   }
   return {
     id: row.id,
@@ -40,8 +42,17 @@ export function present(row, pricing, discount = null) {
     status: row.payment_status,
     paidAt: row.paid_at?.toISOString() ?? null,
     discountCode: discount?.code ?? row.discount_code ?? null,
+    reservationId: row.reservation_id ?? null,
     price,
   };
+}
+
+/**
+ * BR-19: the reservation deposit is deducted AFTER all discounts. Never below 0 –
+ * if the stay is cheaper than the deposit, the rest is not returned.
+ */
+export function withDeposit(price, depositH = 0) {
+  return { ...price, depositH, totalH: Math.max(0, price.totalH - depositH) };
 }
 
 /** FR-02: NapPass + its most important stay (unpaid → running → last paid) */
@@ -92,25 +103,13 @@ export async function previewPayment(rawId, discountCode) {
   return present(session, await getPricing(), discount);
 }
 
-/** BR-13: card stub – only the format is checked; we keep only the last 4 digits */
-function checkCard(card) {
-  const number = String(card?.number ?? '').replace(/\s/g, '');
-  if (!/^\d{16}$/.test(number)) throw badRequest('card_number_invalid');
-  const m = /^(\d{2})\/(\d{2})$/.exec(String(card?.expiry ?? ''));
-  const month = m ? Number(m[1]) : 0;
-  if (!m || month < 1 || month > 12) throw badRequest('card_expiry_invalid');
-  if (new Date(2000 + Number(m[2]), month, 1) <= new Date()) throw badRequest('card_expired');
-  if (!/^\d{3}$/.test(String(card?.cvc ?? ''))) throw badRequest('card_cvc_invalid');
-  return number.slice(-4);
-}
-
 /** FR-03: pay a stay. Runs in a transaction and LOCKS the stay, so it can never be paid twice. */
 export async function paySession(rawId, { discountCode = null, card = null } = {}) {
   return withTransaction(async (db) => {
     const session = await findPayable(rawId, db, { forUpdate: true });
     const discount = await checkDiscount(discountCode, session, db);
     const subtotalH = session.base_price_h - session.long_stay_off_h;
-    const { discountOffH, totalH } = applyDiscount(subtotalH, discount);
+    const { discountOffH, totalH } = withDeposit(applyDiscount(subtotalH, discount), session.deposit_h);
     const free = totalH === 0;                                   // BR-12: 0 CZK → no card
     const cardLast4 = free ? null : checkCard(card);
 

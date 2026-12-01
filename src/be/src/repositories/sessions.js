@@ -50,13 +50,14 @@ export async function hasOpen(napPassId, db = pool) {
   return rows[0].x;
 }
 
-export async function start({ napPassId, podId }, db) {
+export async function start({ napPassId, podId, reservationId = null, depositH = 0 }, db) {
   const { rows } = await db.query(
-    'INSERT INTO sessions (nap_pass_id, pod_id) VALUES ($1, $2) RETURNING id', [napPassId, podId]);
+    'INSERT INTO sessions (nap_pass_id, pod_id, reservation_id, deposit_h) VALUES ($1, $2, $3, $4) RETURNING id',
+    [napPassId, podId, reservationId, depositH]);
   return rows[0].id;
 }
 
-/** Leaving: end the stay and save the price snapshot */
+/** Leaving: end the stay and save the price snapshot. totalH = what is left to pay (after the deposit). */
 export async function finish(id, price, db) {
   await db.query(`
     UPDATE sessions SET ended_at = now(), units = $2, base_price_h = $3, long_stay_off_h = $4,

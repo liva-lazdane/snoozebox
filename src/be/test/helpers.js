@@ -31,7 +31,7 @@ async function freshDatabase(env) {
 
   const db = new pg.Client({ connectionString: dbUrl(env, TEST_DB) });
   await db.connect();
-  for (const file of ['001_init.sql', '002_demo_data.sql']) {
+  for (const file of ['001_init.sql', '002_demo_data.sql', '003_reservations.sql']) {
     await db.query(readFileSync(`${ROOT}docker/postgres/initdb/${file}`, 'utf8'));
   }
   await db.end();

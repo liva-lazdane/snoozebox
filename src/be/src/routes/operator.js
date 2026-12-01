@@ -3,6 +3,7 @@ import { Router } from 'express';
 import { requireOperator } from '../middleware/auth.js';
 import * as pods from '../services/pods.js';
 import * as admin from '../services/admin.js';
+import * as reservations from '../services/reservations.js';
 
 export const operatorRouter = Router();
 operatorRouter.use(requireOperator);   // every route below: signed in AND role = operator
@@ -30,6 +31,9 @@ operatorRouter.delete('/discounts/:code', async (req, res) => {
   await admin.deleteDiscount(req.params.code);
   res.json({ ok: true });
 });
+
+// Reservations (bonus FR-43)
+operatorRouter.get('/reservations', async (req, res) => res.json(await reservations.listForOperator()));
 
 // Students
 operatorRouter.get('/students', async (req, res) => res.json(await admin.listStudents()));

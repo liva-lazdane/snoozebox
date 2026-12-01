@@ -21,7 +21,8 @@ Brno hlavní nádraží and a university campus.
 | 5c-3 | Backend: operator dashboard, terminal | [../src/be/src/services/pods.js](../src/be/src/services/pods.js), [admin.js](../src/be/src/services/admin.js) | ✅ done – all 35 operations of [openapi.yaml](openapi.yaml) implemented |
 | 5d | Automatic backend tests (42: unit + API with a test database) | [../src/be/test/](../src/be/test/helpers.js) | ✅ done |
 | 5e | Switch the frontend to the real API (`USE_MOCK = false`) | [../src/fe/js/config.js](../src/fe/js/config.js) | ✅ done – all pages checked end-to-end in Chrome (48 checks) |
-| ⭐ | Bonus: reservations (D-07) | [01_requirements.md](01_requirements.md) FR-40 to FR-43 | ⏳ after step 5 |
+| ⭐ R1 | Bonus: reservations – rules, database, backend, tests | [01_requirements.md](01_requirements.md) BR-18 to BR-25, [003_reservations.sql](../docker/postgres/initdb/003_reservations.sql), [reservations.test.js](../src/be/test/api/reservations.test.js) | ✅ done |
+| ⭐ R2 | Bonus: reservations – screens (account, pay, dashboard, terminal) | – | ⏳ |
 | 6 | Presentation material | – | ⏳ |
 
 ### Step 4c – pages

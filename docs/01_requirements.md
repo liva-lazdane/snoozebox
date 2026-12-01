@@ -185,19 +185,27 @@ Priority: **M** = must have, **S** = should have, **C** = could have.
 | FR-33 | Show a reminder 30 min before the maximum stay (BR-14) | S |
 | FR-34 | Terminal calls to the backend are protected with a terminal API key | M |
 
-### Reservations – planned bonus (D-07)
+### Reservations – bonus (D-07, D-08)
 | ID | Requirement | Prio |
 |---|---|---|
-| FR-40 | Reserve a pod at a location for a start time (up to 24 h ahead) with a NapPass | C |
-| FR-41 | See and cancel my reservation | C |
-| FR-42 | Terminal opens a reserved pod only for the NapPass that reserved it | C |
-| FR-43 | Operator sees reservations on the live map (new pod state `reserved`) | C |
+| FR-40 | A signed-in napper reserves a pod at a **location** for a **start time** (15-min steps, 15 min to 24 h ahead) and pays a **deposit** by card | C |
+| FR-41 | See my reservations and cancel an upcoming one | C |
+| FR-42 | At the reserved time, the terminal opens **any free pod** of that location for the NapPass with the reservation; walk-ins cannot take the held pods | C |
+| FR-43 | Operator sees held pods (`reserved`) on the live map and a list of upcoming reservations | C |
 
-Draft rules (to be decided when we build it):
-- A reserved pod is held for **15 minutes** after the start time, then it becomes free again (no-show).
-- **One** active reservation per NapPass.
-- A blocked NapPass (unpaid stay) cannot reserve.
-- Idea against misuse: a small **reservation fee** (e.g. 30 CZK, counted towards the stay) or a no-show blocks reserving for some time.
+### Reservation rules
+| ID | Rule |
+|---|---|
+| **BR-18** Who | Only **signed-in** nappers with a NapPass. **One** active reservation per NapPass. A **blocked** NapPass (BR-03) cannot reserve. |
+| **BR-19** Deposit | **100 CZK**, paid by card when reserving (stub, BR-13). It is **deducted** from the price of the stay. If the stay costs less than the deposit, the rest is not returned (the deposit is the minimum price). |
+| **BR-20** Hold window | A pod is held from **10 min before** until **15 min after** the start time. The NapPass may open **any free pod** of that location in this window. |
+| **BR-21** Walk-ins | During a hold window a walk-in (NapPass without a reservation there) is refused if the free pods are needed for reservations (`pod_reserved`). |
+| **BR-22** Capacity | At the same time at most **half of the pods in service** of a location can be reserved – walk-in travelers keep a chance. |
+| **BR-23** Cancel | Cancel **≥ 1 hour before** the start → deposit **refunded**. Later → deposit is **kept**. |
+| **BR-24** No-show | Nobody comes until 15 min after the start → reservation expires, the pod is released, the deposit is **kept**. Calculated when needed – no timer (like ADR-10). |
+| **BR-25** No pod | The holder arrives in the window but **all pods are occupied** (long stays) → reservation **failed**, deposit **refunded**. |
+
+**Example:** reserve 14:00 at Brno, pay 100 Kč. Stay 14:05 → 15:05 (5 units × 50 = 250 Kč) → pay **150 Kč** at the end.
 
 ## 10. Non-functional requirements
 
@@ -274,4 +282,5 @@ Operator sees the live map with overstay alerts; from there they can **mark clea
 | D-04 | NapPasses per account? | **One**, linked to a **verified phone number**, also for guests (BR-16) |
 | D-05 | Country? | **Czech Republic**: Czech + English, CZK, Czech locations (§5) |
 | D-07 | Reservations (booking in advance)? | **Yes, as a bonus after all required functions are done.** Useful for travelers who know they need a pod (e.g. early train). First: all required functions, then reservations (FR-40 to FR-43) |
+| D-08 | How do reservations work? | **Deposit of 100 CZK**, deducted from the stay, kept on a no-show (so a no-show is not a complete loss). **Free cancellation until 1 h before.** **Account required.** Location-based hold (any free pod), max. half of the pods reservable (BR-18 to BR-25) |
 | D-06 | Cooldown after a long stay? | **No.** A paying customer may start a new stay right away. The 12 h limit is per stay, not a daily limit. Misuse is still limited by: unpaid stay blocks the NapPass (BR-03), one NapPass per phone (BR-16), overstay alert (BR-14) |

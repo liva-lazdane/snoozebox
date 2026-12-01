@@ -432,7 +432,101 @@ paths:
                   isStudent: { type: boolean }
         '401': { $ref: '#/components/responses/Error' }
 
+  /api/me/reservations:
+    get:
+      tags: [Me]
+      operationId: getMyReservations
+      summary: My reservations and the current deposit (bonus FR-41)
+      responses:
+        '200':
+          description: Reservations, newest first
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [depositH, holdBeforeMinutes, holdAfterMinutes, freeCancelMinutes, reservations]
+                properties:
+                  depositH: { type: integer, examples: [10000] }
+                  holdBeforeMinutes: { type: integer, examples: [10] }
+                  holdAfterMinutes: { type: integer, examples: [15] }
+                  freeCancelMinutes: { type: integer, examples: [60] }
+                  reservations:
+                    type: array
+                    items: { $ref: '#/components/schemas/Reservation' }
+        '401': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+    post:
+      tags: [Me]
+      operationId: createReservation
+      summary: Reserve a pod at a location and pay the deposit (bonus FR-40, BR-18 to BR-22)
+      description: |
+        Errors: `reservation_time_invalid` (not a 15-min step, or not 15 min – 24 h ahead), `location_not_found`,
+        `nappass_blocked`, `reservation_exists` (one active per NapPass), `reservation_full` (max. half of the pods),
+        card errors (BR-13), `no_nap_pass`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [locationId, startsAt, card]
+              properties:
+                locationId: { type: integer }
+                startsAt: { type: string, format: date-time, description: 'A 15-minute step, e.g. 2026-12-02T09:00:00+01:00' }
+                card: { $ref: '#/components/schemas/Card' }
+      responses:
+        '201':
+          description: Reserved, deposit paid
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Reservation' }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+
+  /api/me/reservations/{id}:
+    delete:
+      tags: [Me]
+      operationId: cancelReservation
+      summary: Cancel – deposit refunded only ≥ 1 h before the start (BR-23)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200':
+          description: Cancelled
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [reservation, refunded]
+                properties:
+                  reservation: { $ref: '#/components/schemas/Reservation' }
+                  refunded: { type: boolean }
+        '401': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+
   # ---------------------------------------------------------------- Operator
+  /api/operator/reservations:
+    get:
+      tags: [Operator]
+      operationId: getAllReservations
+      summary: Active reservations + those closed in the last 24 h (bonus FR-43)
+      responses:
+        '200':
+          description: Reservations
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Reservation' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+
   /api/operator/pods:
     get:
       tags: [Operator]
@@ -457,6 +551,7 @@ paths:
                         id: { type: integer }
                         name: { type: string }
                         city: { type: string }
+                        reservationsHeld: { type: integer, description: Reservations in their hold window right now }
                         pods:
                           type: array
                           items: { $ref: '#/components/schemas/Pod' }
@@ -963,7 +1058,8 @@ components:
         longStayOffH: { type: integer }
         subtotalH: { type: integer }
         discountOffH: { type: integer }
-        totalH: { type: integer, description: Rounded to whole CZK }
+        depositH: { type: integer, description: 'Reservation deposit, deducted after discounts (BR-19); 0 without reservation' }
+        totalH: { type: integer, description: 'Left to pay – rounded to whole CZK, after discount and deposit' }
 
     SessionStatus:
       type: string
@@ -986,7 +1082,26 @@ components:
         status: { $ref: '#/components/schemas/SessionStatus' }
         paidAt: { type: [string, 'null'], format: date-time }
         discountCode: { type: [string, 'null'] }
+        reservationId: { type: [integer, 'null'] }
         price: { $ref: '#/components/schemas/Price' }
+
+    Reservation:
+      type: object
+      required: [id, napPassCode, locationId, locationName, startsAt, holdFrom, holdUntil, freeCancelUntil, depositH, status, refunded]
+      properties:
+        id: { type: integer }
+        napPassCode: { $ref: '#/components/schemas/NapPassCode' }
+        userName: { type: [string, 'null'] }
+        locationId: { type: integer }
+        locationName: { type: string }
+        startsAt: { type: string, format: date-time }
+        holdFrom: { type: string, format: date-time, description: 10 min before the start (BR-20) }
+        holdUntil: { type: string, format: date-time, description: 15 min after the start (BR-20) }
+        freeCancelUntil: { type: string, format: date-time, description: 1 h before the start (BR-23) }
+        depositH: { type: integer }
+        status: { type: string, enum: [active, used, cancelled, no_show, failed] }
+        refunded: { type: boolean }
+        sessionId: { type: [integer, 'null'] }
 
     Pod:
       type: object
@@ -996,6 +1111,7 @@ components:
         label: { type: string }
         state: { type: string, enum: [free, occupied, cleaning, out_of_order] }
         door: { type: string, enum: [open, closed] }
+        reserved: { type: boolean, description: 'Free, but held for a reservation right now (BR-20)' }
         stateChangedAt: { type: string, format: date-time }
         locationId: { type: integer }
         locationName: { type: string }

@@ -208,6 +208,24 @@ Small changes compared to the plan above:
 | Valid states, percent ≤ 100, prices > 0, e-mail in lower case | `CHECK` constraints |
 | "open" exactly while someone is inside | `CHECK ((payment_status = 'open') = (ended_at IS NULL))` |
 
+## 4c. Reservations (bonus, D-08) – [003_reservations.sql](../docker/postgres/initdb/003_reservations.sql)
+
+### reservations
+| Column | Type | Notes |
+|---|---|---|
+| id | serial PK | |
+| nap_pass_id | FK → nap_passes | **only one `active` per NapPass** (partial unique index, BR-18) |
+| location_id | FK → locations | a location, not a pod: any free pod there may be used (FR-42) |
+| starts_at | timestamptz | held from 10 min before to 15 min after (BR-20) |
+| deposit_h | int | 10000 = 100 Kč (BR-19) |
+| card_last4 | text | last 4 digits only |
+| status | `active` / `used` / `cancelled` / `no_show` / `failed` | `no_show` is set when needed – no timer (BR-24) |
+| refunded | boolean | deposit returned (BR-23, BR-25) |
+| session_id | FK → sessions, unique | the stay that used it |
+
+`sessions` gets two new columns: `reservation_id` and `deposit_h` (deducted from the price after discounts).
+`settings` gets `reservation_deposit_h`.
+
 ## 5. Demo data (added automatically on first start)
 
 | What | Values |
