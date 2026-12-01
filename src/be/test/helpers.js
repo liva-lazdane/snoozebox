@@ -1,0 +1,94 @@
+// Test helpers: a fresh TEST database + the backend on a random port.
+// Needs Docker running (the PostgreSQL container); uses docker/.env for the password.
+// Your demo database "snoozebox" is never touched – tests use "snoozebox_test".
+import { readFileSync } from 'node:fs';
+import { once } from 'node:events';
+import { fileURLToPath } from 'node:url';
+import pg from 'pg';
+
+const ROOT = fileURLToPath(new URL('../../../', import.meta.url));   // project folder
+const TEST_DB = 'snoozebox_test';
+
+function readDotEnv() {
+  const text = readFileSync(`${ROOT}docker/.env`, 'utf8');
+  return Object.fromEntries(text.split(/\r?\n/)
+    .filter((l) => /^\w+=/.test(l))
+    .map((l) => [l.slice(0, l.indexOf('=')), l.slice(l.indexOf('=') + 1).trim()]));
+}
+
+function dbUrl(env, database) {
+  const host = process.env.TEST_DB_HOST ?? '127.0.0.1';
+  return `postgres://${env.POSTGRES_USER}:${encodeURIComponent(env.POSTGRES_PASSWORD)}@${host}:5432/${database}`;
+}
+
+/** Drop + create the test database and run the same SQL files Docker uses (tables + demo data). */
+async function freshDatabase(env) {
+  const admin = new pg.Client({ connectionString: dbUrl(env, env.POSTGRES_DB) });
+  await admin.connect();
+  await admin.query(`DROP DATABASE IF EXISTS ${TEST_DB} WITH (FORCE)`);
+  await admin.query(`CREATE DATABASE ${TEST_DB}`);
+  await admin.end();
+
+  const db = new pg.Client({ connectionString: dbUrl(env, TEST_DB) });
+  await db.connect();
+  for (const file of ['001_init.sql', '002_demo_data.sql']) {
+    await db.query(readFileSync(`${ROOT}docker/postgres/initdb/${file}`, 'utf8'));
+  }
+  await db.end();
+}
+
+/**
+ * Start the backend for a test file.
+ * Returns { base, sql, close } – base = "http://127.0.0.1:<port>".
+ */
+export async function startApp() {
+  const env = readDotEnv();
+  await freshDatabase(env);
+  Object.assign(process.env, {
+    DATABASE_URL: dbUrl(env, TEST_DB),
+    JWT_SECRET: 'test-jwt-secret',
+    TERMINAL_API_KEY: 'test-terminal-key',
+    DEV_SHOW_CODES: 'true',
+    RATE_LIMIT_MAX: '1000',          // high, so normal tests are not blocked (the limit has its own test)
+  });
+  // import AFTER the environment is set (config.js reads it once)
+  const { app } = await import('../src/app.js');
+  const { pool } = await import('../src/db.js');
+  const server = app.listen(0);
+  await once(server, 'listening');
+  return {
+    base: `http://127.0.0.1:${server.address().port}`,
+    sql: (text, params) => pool.query(text, params),
+    async close() {
+      server.close();
+      await pool.end();
+    },
+  };
+}
+
+/** A small "browser": remembers the login cookie between calls. */
+export function browser(base) {
+  let cookie = '';
+  async function call(method, path, body, headers = {}) {
+    const res = await fetch(base + path, {
+      method,
+      headers: { 'Content-Type': 'application/json', ...(cookie && { Cookie: cookie }), ...headers },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+    const setCookie = res.headers.get('set-cookie');
+    if (setCookie) cookie = setCookie.split(';')[0].endsWith('=') ? '' : setCookie.split(';')[0];
+    return { status: res.status, data: await res.json().catch(() => null), setCookie };
+  }
+  return {
+    call,
+    get: (path, headers) => call('GET', path, undefined, headers),
+    post: (path, body, headers) => call('POST', path, body ?? {}, headers),
+    put: (path, body) => call('PUT', path, body),
+    del: (path) => call('DELETE', path),
+    signIn: (email, password = '123456') => call('POST', '/api/auth/sign-in', { email, password }),
+  };
+}
+
+export const NAPPER = 'napper@snoozebox.local';
+export const OPERATOR = 'operator@snoozebox.local';
+export const CARD = { number: '4111 1111 1111 1111', expiry: '12/39', cvc: '123' };
