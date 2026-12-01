@@ -19,7 +19,8 @@ Brno hlavní nádraží and a university campus.
 | 5c-1 | Backend foundation + accounts (auth, SMS code, NapPass) | [../src/be/src/](../src/be/src/app.js) | ✅ done |
 | 5c-2 | Backend: locations, prices, stays, discount codes, payment, account, ISIC | [../src/be/src/services/](../src/be/src/services/sessions.js) | ✅ done |
 | 5c-3 | Backend: operator dashboard, terminal | [../src/be/src/services/pods.js](../src/be/src/services/pods.js), [admin.js](../src/be/src/services/admin.js) | ✅ done – all 35 operations of [openapi.yaml](openapi.yaml) implemented |
-| 5d–5e | Backend tests, switch frontend to the real API | – | ⏳ |
+| 5d | Automatic backend tests (42: unit + API with a test database) | [../src/be/test/](../src/be/test/helpers.js) | ✅ done |
+| 5e | Switch the frontend to the real API (`USE_MOCK = false`) | [../src/fe/js/config.js](../src/fe/js/config.js) | ✅ done – all pages checked end-to-end in Chrome (48 checks) |
 | ⭐ | Bonus: reservations (D-07) | [01_requirements.md](01_requirements.md) FR-40 to FR-43 | ⏳ after step 5 |
 | 6 | Presentation material | – | ⏳ |
 

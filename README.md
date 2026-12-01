@@ -5,8 +5,8 @@ Scan your NapPass QR code → pod door opens → sleep → leave → pay online 
 
 Student project. Full documentation: [docs/](docs/README.md)
 
-> **Status:** the frontend is built and runs on **fake data (mock mode)**.
-> The real backend with the PostgreSQL database comes in Step 5 – see [docs/README.md](docs/README.md).
+> **Status:** complete – frontend, backend (Node.js + Express) and PostgreSQL database work together.
+> 42 backend tests + 7 frontend tests pass. Progress: [docs/README.md](docs/README.md).
 
 ## Features
 
@@ -77,7 +77,7 @@ Useful addresses:
 | `NP-PAID03` | Everything paid |
 
 **Other demo values**
-- SMS code (no real SMS is sent): `123456`
+- SMS code (no real SMS is sent): shown on the screen ("Demo režim: váš kód je …")
 - Test card (no real payment): `4111 1111 1111 1111`, any future expiry (e.g. `12/30`), any 3-digit CVC
 - Discount codes: `STUDENT20` (−20 %, students only), `FIRSTNAP` (−50 Kč, once per NapPass),
   `WELCOME10` (−10 %, only for Tereza), `LETO2025` (expired)
@@ -88,22 +88,37 @@ Useful addresses:
 NapPass QR code (e.g. on your phone) in front of the webcam – or type the code.
 The camera works only on `localhost` or HTTPS (browser rule).
 
-**Reset the demo:** all changes are saved in your browser. Click *"Obnovit ukázková data"*
-on the pay page or on the dashboard to get the original demo data back.
+**Reset the demo:** everything is saved in the PostgreSQL database. To get the original demo data
+back, run `docker compose down -v` and `docker compose up` in the `docker` folder.
 
-## Mock mode (fake data)
-The frontend gets all data through one file, [src/fe/js/api.js](src/fe/js/api.js).
-The switch is in [src/fe/js/config.js](src/fe/js/config.js):
+## Settings in the frontend
+All data goes through one file, [src/fe/js/api.js](src/fe/js/api.js).
+The switches are in [src/fe/js/config.js](src/fe/js/config.js):
 
 ```js
-export const USE_MOCK = true;   // true = fake data in the browser, false = real backend
+export const USE_MOCK = false;        // true = fake data in the browser (no backend needed)
+export const SHOW_DEMO_HINTS = true;  // yellow boxes with demo accounts / demo NapPass codes
 ```
 
-In mock mode a yellow **"Ukázková data / Demo data"** label is shown in the bottom-left corner.
+With `USE_MOCK = true` a yellow **"Ukázková data / Demo data"** label is shown in the bottom-left corner,
+and *"Obnovit ukázková data"* resets the fake data.
+
+SMS codes and password reset links are shown in the browser because the backend runs with
+`DEV_SHOW_CODES: "true"` ([docker/compose.yaml](docker/compose.yaml)) – there is no real SMS / e-mail service.
+They are also written to the backend log: `docker compose logs api`.
 
 ## Tests
-Automatic tests for the price calculation (all examples from the requirements).
-Run them from the **project folder** (not from `docker/`):
+
+**Backend** – 42 automatic tests: unit tests (prices, passwords, login token, rate limit) and
+API tests against a real PostgreSQL database. Docker must be running. In the folder `src/be`:
+```powershell
+cd src/be
+npm test
+```
+Expected result: `pass 42`, `fail 0`. The tests create their own database `snoozebox_test`
+every time – the demo database `snoozebox` is never changed.
+
+**Frontend** – price calculation (all examples from the requirements), from the **project folder**:
 ```powershell
 node --test src/fe/js/
 ```
@@ -120,7 +135,8 @@ Expected result: `pass 7`, `fail 0`.
 | `src/fe/js/mock/` | Fake API + demo data (browser "database") |
 | `src/fe/i18n/` | Texts in Czech (`cs.json`) and English (`en.json`) |
 | `src/fe/vendor/` | QR code library and fonts, stored in the project (works offline) |
-| `src/be/` | Backend (Node.js + Express) – only a health check so far |
+| `src/be/src/` | Backend: `routes/` (URLs) → `services/` (rules) → `repositories/` (SQL), plus `lib/` and `middleware/` |
+| `src/be/test/` | Backend tests (unit + API) |
 | `docs/` | Requirements, architecture, data model, UI design, diagrams |
 
 ## Tech stack

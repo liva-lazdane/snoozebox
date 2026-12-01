@@ -1,7 +1,7 @@
 // Logic for pay.html: look up a stay by NapPass code and pay it (FR-02, FR-03, UC-03).
 import { initI18n, t, applyTranslations } from '../i18n.js';
 import { defineComponents } from '../components.js';
-import { api, isMock } from '../api.js';
+import { api, isMock, showDemoHints } from '../api.js';
 import { formatCZK, formatTime, formatDate, formatDuration, getQueryParam, showToast, storage } from '../utils.js';
 
 await initI18n();
@@ -44,7 +44,8 @@ $('lookup-form').addEventListener('submit', (e) => {
 });
 
 // Demo codes (mock mode only)
-$('demo-codes').hidden = !isMock;
+$('demo-codes').hidden = !showDemoHints;
+$('demo-reset').hidden = !isMock;   // reset only for mock data (real DB: docker compose down -v)
 document.querySelectorAll('[data-demo]').forEach((btn) => btn.addEventListener('click', () => {
   $('nappass-code').value = btn.dataset.demo;
   lookup(btn.dataset.demo);

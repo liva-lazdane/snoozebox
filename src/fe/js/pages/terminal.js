@@ -2,7 +2,7 @@
 // Simulates the screen at the pod door: scan NapPass → door opens → inside → leave → pay.
 import { initI18n, t, getLang, setLang } from '../i18n.js';
 import { defineComponents, getCurrentUser } from '../components.js';
-import { api, isMock } from '../api.js';
+import { api, showDemoHints } from '../api.js';
 import { calculatePrice, tariffAt, pragueMinuteOfDay } from '../pricing.js';
 import { formatCZK, formatTime, formatDuration, errorMessage, getQueryParam, storage } from '../utils.js';
 
@@ -258,7 +258,7 @@ window.addEventListener('pagehide', stopCamera);
 // ---------------------------------------------------------------------------
 // Demo helper: click a demo NapPass instead of scanning
 // ---------------------------------------------------------------------------
-if (isMock) {
+if (showDemoHints) {
   $('t-demo').hidden = false;
   document.querySelectorAll('[data-demo]').forEach((b) => b.addEventListener('click', () => {
     if (screen === 'idle') enter(b.dataset.demo);

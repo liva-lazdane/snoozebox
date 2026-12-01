@@ -125,8 +125,11 @@ An ADR (Architecture Decision Record) says **what** we decided, **why**, and wha
 - **Why:** frontend and backend agree on the same "contract"; it is also good documentation (NFR-08).
 
 ### ADR-15 Tests with the built-in Node test runner
-- **Decision:** `node --test` (built into Node.js) + `supertest` for API tests.
-- **Why:** almost nothing extra to install.
+- **Decision:** `node --test` (built into Node.js). API tests start the backend on a random port and call it
+  with the built-in `fetch` – against a separate test database `snoozebox_test` that is rebuilt from the
+  same SQL files before every test file.
+- **Why:** nothing extra to install; tests use a real PostgreSQL, so database rules are tested too.
+- **Changed during the build:** the plan said `supertest` – not needed, `fetch` does the same.
 
 ## 3. Technology overview
 
