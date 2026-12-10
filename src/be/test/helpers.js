@@ -34,7 +34,24 @@ async function freshDatabase(env) {
   for (const file of ['001_init.sql', '002_demo_data.sql', '003_reservations.sql']) {
     await db.query(readFileSync(`${ROOT}docker/postgres/initdb/${file}`, 'utf8'));
   }
+  // Same rights as docker/postgres/initdb/004_app_user.sh: the limited user may only work with ROWS.
+  // (The user itself exists once per PostgreSQL server – it was created on the first docker start.)
+  const appUser = pg.escapeIdentifier(env.APP_DB_USER);
+  await db.query(`DO $$ BEGIN
+    IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = ${pg.escapeLiteral(env.APP_DB_USER)}) THEN
+      CREATE ROLE ${appUser} LOGIN PASSWORD ${pg.escapeLiteral(env.APP_DB_PASSWORD)};
+    END IF; END $$`);
+  await db.query(`GRANT CONNECT ON DATABASE ${TEST_DB} TO ${appUser}`);
+  await db.query(`GRANT USAGE ON SCHEMA public TO ${appUser}`);
+  await db.query(`GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO ${appUser}`);
+  await db.query(`GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO ${appUser}`);
   await db.end();
+}
+
+/** Connection string of the LIMITED user (what the backend uses) */
+function appDbUrl(env, database) {
+  const host = process.env.TEST_DB_HOST ?? '127.0.0.1';
+  return `postgres://${env.APP_DB_USER}:${encodeURIComponent(env.APP_DB_PASSWORD)}@${host}:5432/${database}`;
 }
 
 /**
@@ -45,7 +62,7 @@ export async function startApp(overrides = {}) {
   const env = readDotEnv();
   await freshDatabase(env);
   Object.assign(process.env, {
-    DATABASE_URL: dbUrl(env, TEST_DB),
+    DATABASE_URL: appDbUrl(env, TEST_DB),   // like in Docker: the backend runs as the limited user
     JWT_SECRET: 'test-jwt-secret',
     TERMINAL_API_KEY: 'test-terminal-key',
     DEV_SHOW_CODES: 'true',
@@ -59,7 +76,7 @@ export async function startApp(overrides = {}) {
   await once(server, 'listening');
   return {
     base: `http://127.0.0.1:${server.address().port}`,
-    sql: (text, params) => pool.query(text, params),
+    sql: (text, params) => pool.query(text, params),   // runs as the limited user, like the backend
     async close() {
       server.close();
       await pool.end();

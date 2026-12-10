@@ -32,7 +32,9 @@ All pages are in **Czech and English** (switch CZ · EN in the header) and work 
 
 ## Start the app
 1. Copy `docker/.env.example` to `docker/.env` and change the passwords
-   (only needed the first time).
+   (only needed the first time). There are two database users: the **admin** (`POSTGRES_USER`, only
+   creates the database) and the **limited user** `APP_DB_USER` that the backend uses (rows only –
+   it cannot create or drop tables).
 2. Start everything:
    ```powershell
    cd docker

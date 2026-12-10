@@ -20,6 +20,19 @@ test('health: backend and database are up', async () => {
   assert.equal(r.data.db, 'ok');
 });
 
+test('SECURITY: the backend database user can work with rows, but cannot change or drop tables', async () => {
+  const { rows } = await app.sql('SELECT current_user AS u');
+  assert.notEqual(rows[0].u, 'snoozebox', 'must not be the database admin');
+  await app.sql('SELECT count(*) FROM users');                                  // read: allowed
+  const refused = async (sql) => {
+    await assert.rejects(app.sql(sql), (err) => ['42501', '42P01'].includes(err.code) || /must be owner|permission denied/.test(err.message));
+  };
+  await refused('DROP TABLE payments');
+  await refused('ALTER TABLE users ADD COLUMN hacked text');
+  await refused('CREATE TABLE hacked (id int)');
+  await refused('TRUNCATE sessions');
+});
+
 test('sign-in: wrong password and unknown e-mail give the SAME error', async () => {
   const b = browser(app.base);
   const wrong = await b.signIn(NAPPER, 'wrong');

@@ -199,3 +199,4 @@ Terminal page          nginx          api (Express)                     db
 | A napper opens operator functions | role check on every operator endpoint |
 | Secrets in git | `.env` file is ignored by git; only `.env.example` is committed |
 | Database open to the internet | db port bound to `127.0.0.1` (only your own PC) |
+| A hole in the backend gives an attacker full database power | the backend connects as the **limited user** `snoozebox_app` (only SELECT / INSERT / UPDATE / DELETE on rows + sequences); it cannot create, alter, drop or truncate tables. The admin user only creates the database ([004_app_user.sh](../docker/postgres/initdb/004_app_user.sh)) |

@@ -11,6 +11,9 @@ services:
       POSTGRES_DB: ${POSTGRES_DB}
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      # limited user for the backend – created by initdb/004_app_user.sh on the first start
+      APP_DB_USER: ${APP_DB_USER}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD}
       TZ: Europe/Prague
     volumes:
       - pgdata:/var/lib/postgresql               # keeps the data when containers stop
@@ -27,7 +30,8 @@ services:
   api:
     build: ../src/be
     environment:
-      DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      # the backend uses the LIMITED user (rows only), never the database admin
+      DATABASE_URL: postgres://${APP_DB_USER}:${APP_DB_PASSWORD}@db:5432/${POSTGRES_DB}
       JWT_SECRET: ${JWT_SECRET}
       TERMINAL_API_KEY: ${TERMINAL_API_KEY}
       DEV_SHOW_CODES: "true"        # demo: show SMS codes / reset links in the browser (no real SMS/e-mail)
