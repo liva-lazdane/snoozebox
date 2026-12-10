@@ -1,6 +1,18 @@
+// =============================================================================
+// ⚠️  THIS FILE EXISTS TWICE – ALWAYS CHANGE BOTH COPIES (they must stay identical):
+//     src/fe/js/pricing.js         → used in the BROWSER (price list, calculator)
+//     src/be/src/lib/pricing.js    → used on the SERVER (the price you really pay)
+//
+// Why two copies? The browser gets its files from src/fe (nginx), the backend container
+// contains only src/be. Without a build tool, one file cannot be shared by both.
+// Easiest way to change it: edit src/fe/js/pricing.js, then copy it over the backend file:
+//     Copy-Item src/fe/js/pricing.js src/be/src/lib/pricing.js
+// Two tests FAIL if the copies are ever different:
+//     src/fe/js/pricing.test.js  and  src/be/test/unit/pricing.test.js
+// =============================================================================
+//
 // Price calculation (BR-06 to BR-12) as a PURE function: same input → same output,
-// no database, no network (ADR-05). The backend will use the same logic in Step 5.
-// All money in haléře (100 h = 1 CZK).
+// no database, no network (ADR-05). All money in haléře (100 h = 1 CZK).
 
 const TIME_ZONE = 'Europe/Prague';
 const MINUTE = 60 * 1000;

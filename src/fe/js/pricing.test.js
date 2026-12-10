@@ -2,7 +2,16 @@
 // Run (from the project folder):  node --test src/fe/js/
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { calculatePrice, countUnits } from './pricing.js';
+
+test('the browser and server copies of pricing.js are identical', () => {
+  const fe = readFileSync(new URL('./pricing.js', import.meta.url), 'utf8');
+  const be = readFileSync(new URL('../../be/src/lib/pricing.js', import.meta.url), 'utf8');
+  // compare line by line, so line endings (Windows / Linux) do not matter
+  assert.deepEqual(be.split(/\r?\n/), fe.split(/\r?\n/),
+    'src/be/src/lib/pricing.js differs from src/fe/js/pricing.js – copy the frontend file over the backend file');
+});
 
 const pricing = {
   unitMinutes: 15,

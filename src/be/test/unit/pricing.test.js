@@ -24,7 +24,9 @@ const FIRSTNAP = { type: 'fixed', value: 5000 };
 test('frontend and backend price code are identical', () => {
   const be = readFileSync(new URL('../../src/lib/pricing.js', import.meta.url), 'utf8');
   const fe = readFileSync(new URL('../../../fe/js/pricing.js', import.meta.url), 'utf8');
-  assert.equal(be, fe, 'src/be/src/lib/pricing.js must be a copy of src/fe/js/pricing.js');
+  // compare line by line, so line endings (Windows / Linux) do not matter
+  assert.deepEqual(be.split(/\r?\n/), fe.split(/\r?\n/),
+    'src/be/src/lib/pricing.js must be a copy of src/fe/js/pricing.js – copy the frontend file over the backend file');
 });
 
 test('BR-06: started 15 minutes, minimum 1 unit', () => {
