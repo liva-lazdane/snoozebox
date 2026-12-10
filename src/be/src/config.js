@@ -18,5 +18,7 @@ export const config = {
   cookieSecure: process.env.COOKIE_SECURE === 'true',
   // Max. requests per 15 minutes per IP for sign-in / sign-up / password / SMS (NFR-05)
   rateLimitMax: Number(process.env.RATE_LIMIT_MAX ?? 20),
+  // Max. NapPass look-ups per 15 minutes per IP (pay page) – stops guessing codes NP-AAAAAA, NP-AAAAAB …
+  lookupRateLimitMax: Number(process.env.LOOKUP_RATE_LIMIT_MAX ?? 60),
   sessionDays: 7,
 };

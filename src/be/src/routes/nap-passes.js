@@ -8,6 +8,9 @@ import * as sessionService from '../services/sessions.js';
 
 export const napPassRouter = Router();
 const limit = rateLimit({ max: config.rateLimitMax, name: 'sms' });
+// Look-ups have their own limit: without it, codes could be guessed one after another (NFR-05).
+// Every request counts – also "not found" answers, because those are exactly the guesses.
+const lookupLimit = rateLimit({ max: config.lookupRateLimitMax, name: 'lookup' });
 
 napPassRouter.post('/phone-code', limit, async (req, res) => {
   res.json(await phoneService.requestCode(req.body?.phone));
@@ -18,6 +21,6 @@ napPassRouter.post('/verify', limit, async (req, res) => {
 });
 
 // FR-02: NapPass status + its most important stay
-napPassRouter.get('/:code/current-session', async (req, res) => {
+napPassRouter.get('/:code/current-session', lookupLimit, async (req, res) => {
   res.json(await sessionService.lookupNapPass(req.params.code));
 });

@@ -194,6 +194,7 @@ Terminal page          nginx          api (Express)                     db
 | Someone reads the login token with JavaScript | HttpOnly cookie |
 | Someone tries thousands of passwords / SMS codes | rate limit |
 | Someone fakes a pod terminal | terminal API key or operator login |
+| Someone guesses NapPass codes on the pay page (NP-AAAAAA, NP-AAAAAB …) | rate limit: 60 look-ups per 15 min per IP (`LOOKUP_RATE_LIMIT_MAX`), wrong guesses count too |
 | Someone guesses stay ids (1, 2, 3 …) to learn NapPass codes | price preview and payment need the stay id **and** its NapPass code; otherwise always `404 session_not_found` |
 | A napper opens operator functions | role check on every operator endpoint |
 | Secrets in git | `.env` file is ignored by git; only `.env.example` is committed |

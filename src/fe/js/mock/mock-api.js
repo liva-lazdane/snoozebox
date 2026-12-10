@@ -325,8 +325,16 @@ function present(session, discount = null) {
  * Look up a NapPass and its most important stay:
  * unpaid first (must be paid), then a stay that is still running, then the last paid one.
  */
+// Same rate limit as the real backend: max. 60 look-ups per 15 minutes (stops guessing codes)
+const LOOKUP_MAX = 60;
+const lookupTimes = [];
+
 export async function lookupNapPass(rawCode) {
   await delay();
+  const now = Date.now();
+  while (lookupTimes.length && lookupTimes[0] < now - 15 * 60_000) lookupTimes.shift();
+  lookupTimes.push(now);
+  if (lookupTimes.length > LOOKUP_MAX) throw new ApiError('too_many_attempts', 429);
   const code = String(rawCode).trim().toUpperCase();
   if (!findNapPass(code)) throw new ApiError('nappass_not_found', 404);
 

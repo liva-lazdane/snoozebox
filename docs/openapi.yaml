@@ -154,7 +154,10 @@ paths:
       tags: [Public]
       operationId: lookupNapPass
       summary: NapPass status + its most important stay (FR-02)
-      description: Unpaid stay first, then a running stay, then the last paid one.
+      description: |
+        Unpaid stay first, then a running stay, then the last paid one.
+        **Rate limited** (default 60 requests per 15 minutes per IP, env `LOOKUP_RATE_LIMIT_MAX`) –
+        wrong guesses count too, so NapPass codes cannot be guessed one after another.
       security: []
       parameters:
         - name: code
@@ -181,6 +184,11 @@ paths:
                       - $ref: '#/components/schemas/Session'
                       - type: 'null'
         '404': { $ref: '#/components/responses/Error' }
+        '429':
+          description: '`too_many_attempts` – too many look-ups from this IP; header `Retry-After` says when to try again'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
 
   /api/sessions/{id}/price-preview:
     post:

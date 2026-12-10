@@ -41,7 +41,7 @@ async function freshDatabase(env) {
  * Start the backend for a test file.
  * Returns { base, sql, close } – base = "http://127.0.0.1:<port>".
  */
-export async function startApp() {
+export async function startApp(overrides = {}) {
   const env = readDotEnv();
   await freshDatabase(env);
   Object.assign(process.env, {
@@ -49,8 +49,9 @@ export async function startApp() {
     JWT_SECRET: 'test-jwt-secret',
     TERMINAL_API_KEY: 'test-terminal-key',
     DEV_SHOW_CODES: 'true',
-    RATE_LIMIT_MAX: '1000',          // high, so normal tests are not blocked (the limit has its own test)
-  });
+    RATE_LIMIT_MAX: '1000',          // high, so normal tests are not blocked (limits have their own tests)
+    LOOKUP_RATE_LIMIT_MAX: '1000',
+  }, overrides);                     // a test file can set its own values, e.g. a low limit
   // import AFTER the environment is set (config.js reads it once)
   const { app } = await import('../src/app.js');
   const { pool } = await import('../src/db.js');
