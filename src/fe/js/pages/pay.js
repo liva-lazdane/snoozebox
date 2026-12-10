@@ -138,7 +138,10 @@ function setupPayment() {
     const code = $('discount').value.trim().toUpperCase();
     const msg = $('discount-msg');
     try {
-      const session = await api.previewPayment(current.session.id, code || null);
+      // the NapPass code proves the stay is yours (the stay id alone is not enough)
+      const session = await api.previewPayment(current.session.id, {
+        discountCode: code || null, napPassCode: current.napPass.code,
+      });
       discountCode = code || null;
       current.session = session;
       render();
@@ -170,7 +173,9 @@ function setupPayment() {
       const card = free ? null : {
         number: $('card-number').value, expiry: $('card-expiry').value, cvc: $('card-cvc').value,
       };
-      const { session, napPassUnblocked } = await api.paySession(current.session.id, { discountCode, card });
+      const { session, napPassUnblocked } = await api.paySession(current.session.id, {
+        discountCode, card, napPassCode: current.napPass.code,
+      });
       current = { napPass: { ...current.napPass, blocked: !napPassUnblocked }, session };
       discountCode = null;
       render();

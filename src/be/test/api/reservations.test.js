@@ -141,7 +141,7 @@ test('FR-42 / BR-20 / BR-21: the held pod is kept for the holder, walk-ins are r
 
   // paying: discount first, then the deposit
   if (p.totalH > 0) {
-    const preview = await holder.post(`/api/sessions/${exit.data.session.id}/price-preview`, { discountCode: 'FIRSTNAP' });
+    const preview = await holder.post(`/api/sessions/${exit.data.session.id}/price-preview`, { discountCode: 'FIRSTNAP', napPassCode: holder.napPass });
     assert.equal(preview.data.price.totalH, Math.max(0, p.subtotalH - 5000 - DEPOSIT));
   }
   for (const id of [401, 402]) await op.put(`/api/operator/pods/${id}/state`, { state: 'free' });

@@ -9,7 +9,7 @@ export const sessionRouter = Router();
 const limit = rateLimit({ max: config.rateLimitMax * 3, name: 'payment' });
 
 sessionRouter.post('/:id/price-preview', limit, async (req, res) => {
-  res.json(await service.previewPayment(req.params.id, req.body?.discountCode));
+  res.json(await service.previewPayment(req.params.id, req.body ?? {}));
 });
 
 sessionRouter.post('/:id/payment', limit, async (req, res) => {

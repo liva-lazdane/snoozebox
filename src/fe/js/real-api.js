@@ -91,13 +91,14 @@ export function lookupNapPass(code) {
 }
 
 /** Price of an unpaid stay with a discount code (FR-03). */
-export function previewPayment(sessionId, discountCode) {
-  return request('POST', `/api/sessions/${sessionId}/price-preview`, { discountCode });
+// The NapPass code proves that the stay is yours – the stay id alone is not enough.
+export function previewPayment(sessionId, { discountCode = null, napPassCode }) {
+  return request('POST', `/api/sessions/${sessionId}/price-preview`, { discountCode, napPassCode });
 }
 
 /** Pay an unpaid stay (FR-03, BR-13). */
-export function paySession(sessionId, { discountCode, card }) {
-  return request('POST', `/api/sessions/${sessionId}/payment`, { discountCode, card });
+export function paySession(sessionId, { discountCode, card, napPassCode }) {
+  return request('POST', `/api/sessions/${sessionId}/payment`, { discountCode, card, napPassCode });
 }
 
 // ---- Operator (dashboard) ----

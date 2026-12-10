@@ -187,6 +187,10 @@ paths:
       tags: [Public]
       operationId: previewPayment
       summary: Price of an unpaid stay with a discount code (BR-09, BR-10)
+      description: |
+        **Security:** the stay id alone is not enough (ids are easy to guess). The request must contain the
+        NapPass code of that stay. Missing id, unknown id, missing code or wrong code → always
+        `404 session_not_found`, so nobody can find out whether a stay exists.
       security: []
       parameters:
         - $ref: '#/components/parameters/SessionId'
@@ -196,7 +200,9 @@ paths:
           application/json:
             schema:
               type: object
+              required: [napPassCode]
               properties:
+                napPassCode: { $ref: '#/components/schemas/NapPassCode' }
                 discountCode: { type: [string, 'null'] }
       responses:
         '200':
@@ -205,6 +211,11 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Session' }
         '400': { $ref: '#/components/responses/Error' }
+        '404':
+          description: '`session_not_found` – no such stay, or the NapPass code is missing / does not match'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
         '409': { $ref: '#/components/responses/Error' }
 
   /api/sessions/{id}/payment:
@@ -212,6 +223,7 @@ paths:
       tags: [Public]
       operationId: paySession
       summary: Pay an unpaid stay by card – format check only (BR-13); 0 CZK needs no card (BR-12)
+      description: Same security rule as price-preview – the NapPass code of the stay is required (404 `session_not_found` otherwise).
       security: []
       parameters:
         - $ref: '#/components/parameters/SessionId'
@@ -221,7 +233,9 @@ paths:
           application/json:
             schema:
               type: object
+              required: [napPassCode]
               properties:
+                napPassCode: { $ref: '#/components/schemas/NapPassCode' }
                 discountCode: { type: [string, 'null'] }
                 card:
                   oneOf:
@@ -239,6 +253,11 @@ paths:
                   session: { $ref: '#/components/schemas/Session' }
                   napPassUnblocked: { type: boolean }
         '400': { $ref: '#/components/responses/Error' }
+        '404':
+          description: '`session_not_found` – no such stay, or the NapPass code is missing / does not match'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
         '409': { $ref: '#/components/responses/Error' }
 
   # ---------------------------------------------------------------- Auth

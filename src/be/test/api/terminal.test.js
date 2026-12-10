@@ -62,7 +62,7 @@ test('full stay: enter → occupied → leave → unpaid + cleaning → blocked 
   // BR-03: blocked until paid
   assert.equal((await op.post('/api/terminal/pods/401/enter', { napPassCode: 'NP-PAID03' })).data.error, 'nappass_blocked');
   const guest = browser(app.base);
-  const pay = await guest.post(`/api/sessions/${exit.data.session.id}/payment`, { discountCode: 'FIRSTNAP' });
+  const pay = await guest.post(`/api/sessions/${exit.data.session.id}/payment`, { discountCode: 'FIRSTNAP', napPassCode: 'NP-PAID03' });
   assert.equal(pay.data.session.status, 'free');                                       // 50 or 30 − 50 → 0 (BR-12)
   assert.equal((await op.post('/api/terminal/pods/401/enter', { napPassCode: 'NP-PAID03' })).status, 200);
 

@@ -35,6 +35,33 @@ test('BR-03 / BR-08: NP-DEMO01 is blocked by an unpaid night of 896 CZK', async 
   demoSessionId = r.data.session.id;
 });
 
+test('SECURITY: a stay id alone is not enough – the NapPass code must match (always 404)', async () => {
+  const stranger = browser(app.base);                        // not signed in
+  const preview = (id, body) => stranger.post(`/api/sessions/${id}/price-preview`, body);
+  const pay = (id, body) => stranger.post(`/api/sessions/${id}/payment`, body);
+
+  // no code → 404, and the answer must NOT contain the NapPass code
+  const noCode = await preview(demoSessionId, {});
+  assert.equal(noCode.status, 404);
+  assert.deepEqual(noCode.data, { error: 'session_not_found' });
+  // wrong code (a real NapPass, but not of this stay) → the same 404
+  assert.deepEqual((await preview(demoSessionId, { napPassCode: 'NP-PAID03' })).data, { error: 'session_not_found' });
+  // garbage code, unknown id, broken id → the same 404 (nothing can be learned)
+  assert.equal((await preview(demoSessionId, { napPassCode: "' OR 1=1" })).status, 404);
+  assert.deepEqual((await preview(999999, { napPassCode: 'NP-DEMO01' })).data, { error: 'session_not_found' });
+  assert.equal((await preview('abc', { napPassCode: 'NP-DEMO01' })).status, 404);
+  // guessing ids 1, 2, 3 … without codes reveals nothing
+  for (let id = 1; id <= 5; id++) assert.equal((await preview(id, {})).status, 404);
+  // paying needs the code too
+  assert.deepEqual((await pay(demoSessionId, { card: CARD })).data, { error: 'session_not_found' });
+  assert.deepEqual((await pay(demoSessionId, { card: CARD, napPassCode: 'NP-PAID03' })).data, { error: 'session_not_found' });
+
+  // right code (also in lower case) → works
+  const ok = await preview(demoSessionId, { napPassCode: 'np-demo01' });
+  assert.equal(ok.status, 200);
+  assert.equal(ok.data.price.totalH, 89600);
+});
+
 test('a stay that is still running shows the price so far', async () => {
   const r = await b.get('/api/nap-passes/NP-GUEST2/current-session');
   assert.equal(r.data.session.status, 'open');
@@ -43,7 +70,7 @@ test('a stay that is still running shows the price so far', async () => {
 });
 
 test('BR-09/10/17: discount codes are checked', async () => {
-  const preview = (code) => b.post(`/api/sessions/${demoSessionId}/price-preview`, { discountCode: code });
+  const preview = (code) => b.post(`/api/sessions/${demoSessionId}/price-preview`, { discountCode: code, napPassCode: 'NP-DEMO01' });
   assert.equal((await preview('STUDENT20')).data.price.totalH, 71700);     // Tereza is a student
   assert.equal((await preview('welcome10')).data.price.totalH, 80600);     // assigned to Tereza
   assert.equal((await preview('FIRSTNAP')).data.price.totalH, 84600);
@@ -54,11 +81,11 @@ test('BR-09/10/17: discount codes are checked', async () => {
 test('a stay that is already paid cannot be paid again', async () => {
   const guest = await b.get('/api/nap-passes/NP-PAID03/current-session');
   assert.equal(guest.data.session.status, 'paid');
-  assert.equal((await b.post(`/api/sessions/${guest.data.session.id}/price-preview`, {})).data.error, 'session_not_payable');
+  assert.equal((await b.post(`/api/sessions/${guest.data.session.id}/price-preview`, { napPassCode: 'NP-PAID03' })).data.error, 'session_not_payable');
 });
 
 test('BR-13: card format is checked', async () => {
-  const pay = (card) => b.post(`/api/sessions/${demoSessionId}/payment`, { card });
+  const pay = (card) => b.post(`/api/sessions/${demoSessionId}/payment`, { card, napPassCode: 'NP-DEMO01' });
   assert.equal((await pay({ ...CARD, number: '4111' })).data.error, 'card_number_invalid');
   assert.equal((await pay({ ...CARD, expiry: '13/30' })).data.error, 'card_expiry_invalid');
   assert.equal((await pay({ ...CARD, expiry: '01/24' })).data.error, 'card_expired');
@@ -66,7 +93,7 @@ test('BR-13: card format is checked', async () => {
 });
 
 test('FR-03: a stay can be paid only ONCE, even with two payments at the same moment', async () => {
-  const pay = () => b.post(`/api/sessions/${demoSessionId}/payment`, { discountCode: 'STUDENT20', card: CARD });
+  const pay = () => b.post(`/api/sessions/${demoSessionId}/payment`, { discountCode: 'STUDENT20', card: CARD, napPassCode: 'NP-DEMO01' });
   const results = await Promise.all([pay(), pay(), pay()]);
   const ok = results.filter((r) => r.status === 200);
   assert.equal(ok.length, 1);

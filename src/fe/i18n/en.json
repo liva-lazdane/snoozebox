@@ -233,7 +233,8 @@
     "pod_reserved": "This pod is held for a reservation right now. Please try again shortly.",
     "no_nap_pass": "Your account has no NapPass.",
     "location_not_found": "Location not found.",
-    "not_available_in_mock": "Reservations only work with the real backend (USE_MOCK = false)."
+    "not_available_in_mock": "Reservations only work with the real backend (USE_MOCK = false).",
+    "session_not_found": "Stay not found. Check your NapPass code and reload the page."
   },
   "auth": {
     "show": "Show",

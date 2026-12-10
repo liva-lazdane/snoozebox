@@ -341,11 +341,22 @@ export async function lookupNapPass(rawCode) {
   };
 }
 
-/** Price with a discount code, before paying. */
-export async function previewPayment(sessionId, discountCode) {
-  await delay(200);
+/**
+ * Same security rule as the real backend: the stay id alone is not enough, the NapPass code
+ * must match. Unknown id or wrong/missing code → always 404 session_not_found.
+ */
+function findPayable(sessionId, napPassCode) {
+  const code = String(napPassCode ?? '').trim().toUpperCase();
   const session = db().sessions.find((s) => s.id === sessionId);
-  if (!session || session.status !== 'unpaid') throw new ApiError('session_not_payable', 409);
+  if (!session || !code || session.napPassCode !== code) throw new ApiError('session_not_found', 404);
+  if (session.status !== 'unpaid') throw new ApiError('session_not_payable', 409);
+  return session;
+}
+
+/** Price with a discount code, before paying. */
+export async function previewPayment(sessionId, { discountCode = null, napPassCode = null } = {}) {
+  await delay(200);
+  const session = findPayable(sessionId, napPassCode);
   const discount = checkDiscount(discountCode, findNapPass(session.napPassCode));
   return present(session, discount);
 }
@@ -363,10 +374,9 @@ function checkCard(card) {
   return number.slice(-4);
 }
 
-export async function paySession(sessionId, { discountCode = null, card = null } = {}) {
+export async function paySession(sessionId, { discountCode = null, card = null, napPassCode = null } = {}) {
   await delay(700);
-  const session = db().sessions.find((s) => s.id === sessionId);
-  if (!session || session.status !== 'unpaid') throw new ApiError('session_not_payable', 409);
+  const session = findPayable(sessionId, napPassCode);
   const napPass = findNapPass(session.napPassCode);
   const discount = checkDiscount(discountCode, napPass);
   const price = calculatePrice({ start: session.startedAt, end: session.endedAt, pricing: pricing(), discount });

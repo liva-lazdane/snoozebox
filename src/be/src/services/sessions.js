@@ -90,23 +90,34 @@ export async function checkDiscount(rawCode, session, db) {
   return d;
 }
 
-async function findPayable(rawId, db, options) {
-  const session = await sessions.findById(validate.id(rawId, 'session_not_payable'), db, options);
-  if (!session || session.payment_status !== 'unpaid') throw conflict('session_not_payable');
+/**
+ * Security: a stay id alone is NOT enough (ids are just 1, 2, 3 … and easy to guess).
+ * The caller must also send the NapPass code of that stay – like a password for the stay.
+ * Missing id, unknown id, missing code or wrong code → always the SAME answer (404 session_not_found),
+ * so an attacker cannot even find out whether a stay with that id exists.
+ */
+async function findPayable(rawId, rawNapPassCode, db, options) {
+  const id = Number(rawId);
+  const code = validate.napPassCode(rawNapPassCode);
+  const session = Number.isInteger(id) && id > 0 && validate.NAPPASS_RE.test(code)
+    ? await sessions.findById(id, db, options)
+    : null;
+  if (!session || session.nap_pass_code !== code) throw notFound('session_not_found');
+  if (session.payment_status !== 'unpaid') throw conflict('session_not_payable');   // owner asks → may know why
   return session;
 }
 
 /** Price with a discount code before paying */
-export async function previewPayment(rawId, discountCode) {
-  const session = await findPayable(rawId);
+export async function previewPayment(rawId, { discountCode = null, napPassCode = null } = {}) {
+  const session = await findPayable(rawId, napPassCode);
   const discount = await checkDiscount(discountCode, session);
   return present(session, await getPricing(), discount);
 }
 
 /** FR-03: pay a stay. Runs in a transaction and LOCKS the stay, so it can never be paid twice. */
-export async function paySession(rawId, { discountCode = null, card = null } = {}) {
+export async function paySession(rawId, { discountCode = null, card = null, napPassCode = null } = {}) {
   return withTransaction(async (db) => {
-    const session = await findPayable(rawId, db, { forUpdate: true });
+    const session = await findPayable(rawId, napPassCode, db, { forUpdate: true });
     const discount = await checkDiscount(discountCode, session, db);
     const subtotalH = session.base_price_h - session.long_stay_off_h;
     const { discountOffH, totalH } = withDeposit(applyDiscount(subtotalH, discount), session.deposit_h);

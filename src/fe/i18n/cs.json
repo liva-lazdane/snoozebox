@@ -233,7 +233,8 @@
     "pod_reserved": "Tato kabina je teď držena pro rezervaci. Zkuste to prosím za chvíli.",
     "no_nap_pass": "K účtu nemáte NapPass.",
     "location_not_found": "Místo nenalezeno.",
-    "not_available_in_mock": "Rezervace fungují jen se skutečným backendem (USE_MOCK = false)."
+    "not_available_in_mock": "Rezervace fungují jen se skutečným backendem (USE_MOCK = false).",
+    "session_not_found": "Pobyt nenalezen. Zkontrolujte kód NapPassu a načtěte stránku znovu."
   },
   "auth": {
     "show": "Zobrazit",
