@@ -30,7 +30,20 @@ All pages are in **Czech and English** (switch CZ · EN in the header) and work 
 - Node.js LTS (only for running the tests)
 - Git
 
-## Start the app
+## One-click start (Windows)
+
+In the project folder there are three files you can **double-click** (Docker Desktop must be installed):
+
+| File | What it does |
+|---|---|
+| `start-snoozebox.cmd` | starts Docker Desktop (if needed) + SnoozeBox, waits, opens http://localhost:8080 |
+| `stop-snoozebox.cmd` | stops SnoozeBox – your data stays saved |
+| `reset-demo-data.cmd` | **deletes** all data and starts again with fresh demo data (asks first) – e.g. before a presentation |
+
+Tip: right-click `start-snoozebox.cmd` → *Send to* → *Desktop (create shortcut)*.
+The SnoozeBox icon for the shortcut is `assets/snoozebox.ico` (shortcut → *Properties* → *Change Icon*).
+
+## Start the app (step by step)
 1. Copy `docker/.env.example` to `docker/.env` and change the passwords
    (only needed the first time). There are two database users: the **admin** (`POSTGRES_USER`, only
    creates the database) and the **limited user** `APP_DB_USER` that the backend uses (rows only –
