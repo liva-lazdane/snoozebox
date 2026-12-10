@@ -34,7 +34,9 @@ services:
       DATABASE_URL: postgres://${APP_DB_USER}:${APP_DB_PASSWORD}@db:5432/${POSTGRES_DB}
       JWT_SECRET: ${JWT_SECRET}
       TERMINAL_API_KEY: ${TERMINAL_API_KEY}
-      DEV_SHOW_CODES: "true"        # demo: show SMS codes / reset links in the browser (no real SMS/e-mail)
+      # Demo: show SMS codes / reset links in the browser (there is no real SMS / e-mail).
+      # Comes from docker/.env, default "true". MUST be "false" in production – otherwise anyone sees the codes!
+      DEV_SHOW_CODES: ${DEV_SHOW_CODES:-true}
       TZ: Europe/Prague
     volumes:
       - ../src/be/src:/app/src                   # dev: code changes are picked up live

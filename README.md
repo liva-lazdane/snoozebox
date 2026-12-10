@@ -106,9 +106,12 @@ export const SHOW_DEMO_HINTS = true;  // yellow boxes with demo accounts / demo 
 With `USE_MOCK = true` a yellow **"Ukázková data / Demo data"** label is shown in the bottom-left corner,
 and *"Obnovit ukázková data"* resets the fake data.
 
-SMS codes and password reset links are shown in the browser because the backend runs with
-`DEV_SHOW_CODES: "true"` ([docker/compose.yaml](docker/compose.yaml)) – there is no real SMS / e-mail service.
+SMS codes and password reset links are shown in the browser because `docker/.env` contains
+`DEV_SHOW_CODES=true` (default if missing) – there is no real SMS / e-mail service.
 They are also written to the backend log: `docker compose logs api`.
+
+> ⚠️ **Production:** set `DEV_SHOW_CODES=false` in `docker/.env` and restart (`docker compose up -d`).
+> Otherwise anyone could see other people's SMS codes and reset links.
 
 ## Tests
 
