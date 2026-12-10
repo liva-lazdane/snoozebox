@@ -1,6 +1,6 @@
 # SnoozeBox – Data Model
 
-> Step 4a. Status: **draft v1**. Diagram: [erd_diagram.puml](erd_diagram.puml)
+> Step 4a. Status: **final** (as built – see §4b and §4c for changes during the build). Diagram: [erd_diagram.puml](erd_diagram.puml)
 > Based on the business rules (BR-xx) in [01_requirements.md](01_requirements.md).
 
 ## 1. What is a data model?

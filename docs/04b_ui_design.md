@@ -1,6 +1,6 @@
 # SnoozeBox – UI Design
 
-> Step 4b. Status: **draft v1**.
+> Step 4b. Status: **final** (design v2 "night travel" – see section 2).
 > Based on: [01_requirements.md](01_requirements.md) (FR-xx), [02_architecture.md](02_architecture.md) (ADR-03).
 
 ## 1. Design goals

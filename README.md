@@ -6,7 +6,7 @@ Scan your NapPass QR code → pod door opens → sleep → leave → pay online 
 Student project. Full documentation: [docs/](docs/README.md)
 
 > **Status:** complete – frontend, backend (Node.js + Express) and PostgreSQL database work together.
-> 42 backend tests + 7 frontend tests pass. Progress: [docs/README.md](docs/README.md).
+> 54 backend tests + 8 frontend tests pass. Progress: [docs/README.md](docs/README.md).
 
 ## Features
 
@@ -66,6 +66,11 @@ Useful addresses:
 
 **Demo accounts** (password `123456` for both):
 
+> Why is `123456` allowed, when sign-up requires at least 8 characters? The demo accounts are not
+> created through the website – they are inserted directly by SQL
+> ([002_demo_data.sql](docker/postgres/initdb/002_demo_data.sql), stored as scrypt hashes), so the
+> 8-character check of the sign-up form does not apply to them. Never use such passwords for real accounts.
+
 | E-mail | Role |
 |---|---|
 | `napper@snoozebox.local` | Napper – Tereza, student with ISIC, has one unpaid stay |
@@ -115,20 +120,23 @@ They are also written to the backend log: `docker compose logs api`.
 
 ## Tests
 
-**Backend** – 42 automatic tests: unit tests (prices, passwords, login token, rate limit) and
-API tests against a real PostgreSQL database. Docker must be running. In the folder `src/be`:
+**Backend** – 54 automatic tests: unit tests (prices, passwords, login token, rate limit) and
+API tests against a real PostgreSQL database – including reservations and security tests
+(NapPass code required for payment, look-up rate limit, limited database user).
+Docker must be running. In the folder `src/be`:
 ```powershell
 cd src/be
 npm test
 ```
-Expected result: `pass 42`, `fail 0`. The tests create their own database `snoozebox_test`
+Expected result: `pass 54`, `fail 0`. The tests create their own database `snoozebox_test`
 every time – the demo database `snoozebox` is never changed.
 
-**Frontend** – price calculation (all examples from the requirements), from the **project folder**:
+**Frontend** – price calculation (all examples from the requirements) + a check that the two copies
+of `pricing.js` are identical. From the **project folder** (the quotes are needed):
 ```powershell
-node --test src/fe/js/
+node --test "src/fe/js/**/*.test.js"
 ```
-Expected result: `pass 7`, `fail 0`.
+Expected result: `pass 8`, `fail 0`.
 
 ## Project structure
 | Folder | Content |

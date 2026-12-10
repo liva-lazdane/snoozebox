@@ -1,6 +1,6 @@
 # SnoozeBox – Architecture
 
-> Step 2 of the project. Status: **draft v1**.
+> Step 2 of the project. Status: **final** – describes the system as it was built.
 > Based on: [01_requirements.md](01_requirements.md). Diagram: [deployment_diagram.puml](deployment_diagram.puml)
 
 ## 1. The big picture
@@ -136,38 +136,38 @@ An ADR (Architecture Decision Record) says **what** we decided, **why**, and wha
 | Part | Technology | Runs in |
 |---|---|---|
 | Frontend | HTML, CSS, JavaScript (ES modules, Web Components) | browser, files served by nginx |
-| Web server | nginx (alpine image) | container `web`, port **8080** on your PC |
-| Backend | Node.js (LTS) + Express | container `api`, port 3000 (only inside Docker) |
-| Database | PostgreSQL | container `db`, port 5432 (only reachable from your own PC) |
-| Tests | `node --test`, supertest | on your PC or in the `api` container |
+| Web server | nginx 1.29 (alpine image) | container `web`, port **8080** on your PC |
+| Backend | Node.js 26 + Express 5 | container `api`, port 3000 (only inside Docker) |
+| Database | PostgreSQL 18 | container `db`, port 5432 (only reachable from your own PC) |
+| Tests | `node --test` + built-in `fetch` (no extra test library, see ADR-15) | on your PC, against a separate test database |
 | API docs | OpenAPI 3 (`docs/openapi.yaml`) | – |
 | Diagrams | PlantUML | – |
 
-## 4. Folder structure (plan)
+## 4. Folder structure
 
 ```
-mcqueen_project/
+(project folder)/
 ├── docker/
 │   ├── compose.yaml          ← starts web + api + db
 │   ├── .env.example          ← example settings (the real .env is NOT in git)
 │   ├── nginx/default.conf    ← nginx: serve pages, forward /api
-│   └── postgres/initdb/      ← SQL: create tables + demo data
+│   └── postgres/initdb/      ← 001 tables, 002 demo data, 003 reservations, 004 limited db user
 ├── src/
 │   ├── fe/                   ← frontend (what the browser gets)
 │   │   ├── *.html            ← one file per page
 │   │   ├── css/
-│   │   ├── js/               ← api.js, mock data, components, page scripts
+│   │   ├── js/               ← api.js, pricing.js, components, pages/, mock/
 │   │   ├── i18n/             ← cs.json, en.json
-│   │   └── vendor/           ← QR libraries
+│   │   └── vendor/           ← QR libraries + fonts
 │   └── be/                   ← backend
 │       ├── src/
 │       │   ├── routes/
 │       │   ├── services/
 │       │   ├── repositories/
-│       │   ├── middleware/   ← login check, rate limit, terminal key
-│       │   └── lib/pricing.js
-│       └── test/
-└── docs/                     ← all documentation (this folder)
+│       │   ├── middleware/   ← login check, rate limit, terminal key, errors
+│       │   └── lib/          ← pricing.js (copy of the frontend file), password, token, card …
+│       └── test/             ← unit/ + api/ tests (npm test)
+└── docs/                     ← all documentation (this folder), diagrams/, screenshots/
 ```
 
 ## 5. Example: what happens when someone enters a pod

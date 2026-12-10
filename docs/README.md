@@ -15,14 +15,15 @@ Brno hlavní nádraží and a university campus.
 | 4b | UI design | [04b_ui_design.md](04b_ui_design.md) | ✅ done |
 | 4c | Frontend with mock API | [../src/fe/](../src/fe/) – see the table below | ✅ done |
 | 5a | API contract (OpenAPI 3.1) | [openapi.yaml](openapi.yaml) – 30 paths, 35 operations | ✅ done |
-| 5b | Database tables + demo data | [../docker/postgres/initdb/](../docker/postgres/initdb/001_init.sql), [04a_data_model.md](04a_data_model.md) §4b | 🟡 review |
+| 5b | Database tables + demo data | [../docker/postgres/initdb/](../docker/postgres/initdb/001_init.sql), [04a_data_model.md](04a_data_model.md) §4b | ✅ done |
 | 5c-1 | Backend foundation + accounts (auth, SMS code, NapPass) | [../src/be/src/](../src/be/src/app.js) | ✅ done |
 | 5c-2 | Backend: locations, prices, stays, discount codes, payment, account, ISIC | [../src/be/src/services/](../src/be/src/services/sessions.js) | ✅ done |
 | 5c-3 | Backend: operator dashboard, terminal | [../src/be/src/services/pods.js](../src/be/src/services/pods.js), [admin.js](../src/be/src/services/admin.js) | ✅ done – all 35 operations of [openapi.yaml](openapi.yaml) implemented |
-| 5d | Automatic backend tests (42: unit + API with a test database) | [../src/be/test/](../src/be/test/helpers.js) | ✅ done |
+| 5d | Automatic backend tests (unit + API with a test database) – today **54** backend + **8** frontend tests | [../src/be/test/](../src/be/test/helpers.js) | ✅ done |
 | 5e | Switch the frontend to the real API (`USE_MOCK = false`) | [../src/fe/js/config.js](../src/fe/js/config.js) | ✅ done – all pages checked end-to-end in Chrome (48 checks) |
 | ⭐ R1 | Bonus: reservations – rules, database, backend, tests | [01_requirements.md](01_requirements.md) BR-18 to BR-25, [003_reservations.sql](../docker/postgres/initdb/003_reservations.sql), [reservations.test.js](../src/be/test/api/reservations.test.js) | ✅ done |
 | ⭐ R2 | Bonus: reservations – screens (menu "Rezervace", account card, deposit line on pay/terminal, dashboard tab + reserved pods) | [../src/fe/js/pages/account.js](../src/fe/js/pages/account.js) | ✅ done – checked end-to-end in Chrome (24 checks) |
+| 🔒 | Review + hardening: payment needs the NapPass code, look-up rate limit, limited database user, `DEV_SHOW_CODES` in `.env`, test for the two `pricing.js` copies, docs brought up to date | [02_architecture.md §6](02_architecture.md) (security table) | ✅ done |
 | 6 | Presentation material | [diagrams/](diagrams/), [screenshots/](screenshots/) | ✅ pictures ready |
 
 ### Step 4c – pages

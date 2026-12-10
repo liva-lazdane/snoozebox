@@ -1,6 +1,6 @@
 # SnoozeBox – Requirements & Use Cases
 
-> Step 1 of the project. Status: **draft v2** – values marked *(example)* can still change.
+> Step 1 of the project. Status: **final** – values marked *(example)* are demo values the operator can change.
 > Market: **Czech Republic** (currency CZK, languages Czech + English).
 
 ## 1. Idea in one sentence
@@ -172,9 +172,9 @@ Priority: **M** = must have, **S** = should have, **C** = could have.
 | FR-24 | Manually open / close a pod door (e.g. to help a user) | M |
 | FR-25 | Mark a pod as clean (`cleaning` → `free`) | M |
 | FR-26 | Set a pod to `out_of_order` and back | M |
-| FR-27 | Edit the long-stay discount steps, maximum stay and cooldown | S |
+| FR-27 | Edit the long-stay discount steps and the maximum stay | S |
 | FR-28 | See and remove student status of an account | S |
-| FR-29 | Add / edit locations and pods | C |
+| FR-29 | Add / edit locations and pods – **not implemented** (Could have; locations and pods come from the demo data) | C |
 
 ### Pod terminal (virtual, simulates the hardware)
 | ID | Requirement | Prio |
@@ -281,6 +281,6 @@ Operator sees the live map with overstay alerts; from there they can **mark clea
 | D-03 | Who gets the student discount? | Only accounts with a valid **ISIC card number** (BR-17) |
 | D-04 | NapPasses per account? | **One**, linked to a **verified phone number**, also for guests (BR-16) |
 | D-05 | Country? | **Czech Republic**: Czech + English, CZK, Czech locations (§5) |
+| D-06 | Cooldown after a long stay? | **No.** A paying customer may start a new stay right away. The 12 h limit is per stay, not a daily limit. Misuse is still limited by: unpaid stay blocks the NapPass (BR-03), one NapPass per phone (BR-16), overstay alert (BR-14) |
 | D-07 | Reservations (booking in advance)? | **Yes, as a bonus after all required functions are done.** Useful for travelers who know they need a pod (e.g. early train). First: all required functions, then reservations (FR-40 to FR-43) |
 | D-08 | How do reservations work? | **Deposit of 100 CZK**, deducted from the stay, kept on a no-show (so a no-show is not a complete loss). **Free cancellation until 1 h before.** **Account required.** Location-based hold (any free pod), max. half of the pods reservable (BR-18 to BR-25) |
-| D-06 | Cooldown after a long stay? | **No.** A paying customer may start a new stay right away. The 12 h limit is per stay, not a daily limit. Misuse is still limited by: unpaid stay blocks the NapPass (BR-03), one NapPass per phone (BR-16), overstay alert (BR-14) |
