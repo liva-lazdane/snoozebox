@@ -54,6 +54,7 @@ The **code** of each diagram is a `.puml` file in this folder; the **pictures** 
 | Diagram | Code | Picture | Use it for |
 |---|---|---|---|
 | Use cases | [use_case_diagram.puml](use_case_diagram.puml) | [SnoozeBox_UseCases.png](diagrams/SnoozeBox_UseCases.png) | who does what |
+| Business process (activity) | [activity_diagram.puml](activity_diagram.puml) | [SnoozeBox_Activity.png](diagrams/SnoozeBox_Activity.png) | the whole flow: NapPass → scan → nap → leave → pay, incl. "blocked" |
 | Deployment | [deployment_diagram.puml](deployment_diagram.puml) | [SnoozeBox_Deployment.png](diagrams/SnoozeBox_Deployment.png) | architecture, Docker |
 | Database (ERD) | [erd_diagram.puml](erd_diagram.puml) | [SnoozeBox_ERD.png](diagrams/SnoozeBox_ERD.png) | data model |
 | Pod states | [pod_state_diagram.puml](pod_state_diagram.puml) | [SnoozeBox_Pod_States.png](diagrams/SnoozeBox_Pod_States.png) | business rules |

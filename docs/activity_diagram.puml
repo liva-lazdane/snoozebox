@@ -1,0 +1,78 @@
+@startuml SnoozeBox_Activity
+' SnoozeBox – UML activity diagram of the whole business process
+' (get NapPass → scan → nap → leave → pay → NapPass unblocked, incl. the "blocked" branch)
+title SnoozeBox – Business process: from NapPass to paid stay
+skinparam activity {
+  BackgroundColor #FFF4D6
+  BorderColor #15123B
+  DiamondBackgroundColor #FFFFFF
+  DiamondBorderColor #15123B
+}
+skinparam swimlane {
+  BorderColor #15123B
+  TitleFontStyle bold
+}
+
+' lane order: napper – terminal – server (fewer crossing lines)
+|Napper|
+|Pod terminal|
+|SnoozeBox (server)|
+|Napper|
+start
+if (Already has a NapPass?) then (no)
+  :Enter phone number on the home page\n(or sign up);
+  |SnoozeBox (server)|
+  :Send 6-digit SMS code (stub: log);
+  |Napper|
+  :Enter the SMS code;
+  |SnoozeBox (server)|
+  :Create NapPass – one per phone (BR-16);
+  |Napper|
+  :Save the QR code (boarding pass);
+else (yes)
+endif
+
+repeat :Show NapPass QR at a pod terminal;
+  |Pod terminal|
+  :Scan QR code (camera) or type the code;
+  |SnoozeBox (server)|
+  :Check BR-01:\npod free? NapPass blocked?\nother running stay? reservation?;
+  backward:Pay the open stay first\n(pay page / QR on the terminal)\n→ NapPass unblocked (BR-03);
+repeat while (NapPass blocked\n(unpaid stay)?) is (yes – door stays closed) not (no)
+
+if (Pod free and no other\nrunning stay?) then (yes)
+  :Start the stay,\npod = occupied;
+  |Pod terminal|
+  :Door opens;
+  |Napper|
+  :Sleep (20 min … 12 h);
+  note right
+    > 12 h → overstay alert
+    for the operator (BR-14)
+  end note
+  :Press "Leave pod";
+  |Pod terminal|
+  :Door ALWAYS opens (BR-02);
+  |SnoozeBox (server)|
+  :Calculate price: day/night tariff,\nlong-stay discount, minus deposit;
+  :End the stay, save the price,\npod = cleaning (BR-04);
+  if (Price = 0 Kč?) then (yes)
+    :Stay is "free" – nothing to pay;
+  else (no)
+    :Stay is "unpaid" →\nNapPass blocked (BR-03);
+    |Napper|
+    :Open pay page, enter NapPass code\n(optional discount code);
+    |SnoozeBox (server)|
+    :Check discount code (BR-09/10)\nand card format (BR-13);
+    :Stay = paid →\nNapPass unblocked;
+  endif
+  |Napper|
+  :NapPass ready for the next nap;
+else (no)
+  |Pod terminal|
+  :Door stays closed:\n"pod not available" / "already in a pod";
+  |Napper|
+  :Try another free pod;
+endif
+stop
+@enduml

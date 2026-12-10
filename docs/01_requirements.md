@@ -223,7 +223,8 @@ Priority: **M** = must have, **S** = should have, **C** = could have.
 
 ## 11. Use cases
 
-Diagram: [use_case_diagram.puml](use_case_diagram.puml)
+Diagrams: [use_case_diagram.puml](use_case_diagram.puml) (who does what) ·
+[activity_diagram.puml](activity_diagram.puml) (the whole business process as a flow, picture: [diagrams/SnoozeBox_Activity.png](diagrams/SnoozeBox_Activity.png))
 
 ### UC-01 Create NapPass (Guest)
 1. Guest opens the home page and clicks "Get a NapPass".
@@ -253,22 +254,89 @@ Diagram: [use_case_diagram.puml](use_case_diagram.puml)
 4. User enters card data → system checks the format (BR-13) → session is `paid`.
 5. If the NapPass was blocked, it is unblocked (BR-03).
 
-### UC-04 Sign up · UC-05 Sign in · UC-06 Reset password
-Standard account functions (e-mail + password), plus: sign up needs a verified phone number (FR-05).
+**Alternative flows**
+- 1a. Unknown NapPass code → "We do not know this NapPass"; more than 60 look-ups per 15 min from one IP → `too_many_attempts`.
+- 3a. Discount code unknown / expired / students only / not assigned to this account / already used → error, the price stays.
+- 4a. Card format wrong or card expired → error, nothing is paid.
+- 4b. Price is 0 Kč (e.g. FIRSTNAP or deposit) → no card needed, stay is `free` (BR-12).
+- Security: the server accepts price preview and payment only together with the **NapPass code** of the stay – the stay number alone is not enough.
+
+### UC-04 Sign up (Guest)
+1. Guest opens "Registrace" and enters name, e-mail and a password (at least 8 characters).
+2. Guest enters a phone number and clicks "Send code" → system sends a 6-digit SMS code (stub: log).
+3. Guest enters the code and clicks "Create account".
+4. System checks everything, creates the account and signs the guest in (login cookie).
+5. If this phone already had a guest NapPass, it is **moved into the account**; otherwise a new NapPass is created (FR-05, BR-16).
+6. System opens "Můj účet" with a welcome message.
+
+**Alternative flows**
+- 4a. E-mail already has an account → "Account with this e-mail already exists" (`email_taken`).
+- 4b. Phone already belongs to another account → refused (`phone_taken`, BR-16: one account per phone).
+- 4c. Password shorter than 8 characters / invalid e-mail / no name → form error, nothing is saved.
+- 4d. SMS code wrong → `code_invalid`; code older than 10 min or already used → `code_expired`; after 5 wrong tries → `too_many_attempts`.
+- 2a. More than 3 SMS codes for the same number in 10 minutes → `too_many_attempts` (rate limit).
+
+### UC-05 Sign in · UC-06 Reset password (Guest)
+- **UC-05:** e-mail + password → login cookie (7 days). Wrong password and unknown e-mail give the **same** message, so nobody can find out which e-mails exist.
+- **UC-06:** e-mail → reset link (valid 1 h, works only once) → new password (min. 8 characters) → sign in. The answer is the same whether the e-mail exists or not.
 
 ### UC-07 View own history and discounts (Napper)
+1. Napper opens "Můj účet" → system shows the NapPass (QR, ready / blocked), the discounts this account may use and all stays with price and status.
+2. For an unpaid stay the napper clicks "Zaplatit" → continues with UC-03.
 
 ### UC-08 Add ISIC card (Napper)
-1. Napper opens the account and enters the ISIC number.
-2. System checks the format and that no other account uses it (BR-17).
-3. Account gets student status → student discounts can be used.
+1. Napper opens "Můj účet" → card "Studentská sleva" and enters the ISIC number (spaces allowed).
+2. System checks the format: letter + 12 digits + letter (BR-17).
+3. System checks that no other account uses this ISIC (BR-17).
+4. System saves it → the account gets **student status** → `STUDENT20` appears under "Moje slevy".
 
-### UC-09 Manage tariffs and long-stay steps · UC-10 Manage discounts (Operator)
-Create, edit, delete in the dashboard.
+**Alternative flows**
+- 2a. Wrong format → "An ISIC number looks like: letter, 12 digits, letter" (`isic_invalid`), nothing is saved.
+- 3a. ISIC already used by another account → `isic_taken`.
+- 4a. Napper removes the ISIC ("Odebrat") → student status and `STUDENT20` disappear.
+- 4b. Operator removes a suspicious student status in the dashboard (FR-28) → same effect.
+
+### UC-09 Manage tariffs and long-stay steps (Operator)
+1. Operator opens Dashboard → tab "Ceny".
+2. Operator changes a tariff (name, from–to time, price per 15 min, active) or adds a new one, and clicks "Save".
+3. System checks every tariff and that **every quarter hour of the day has exactly one active tariff**.
+4. System saves the list → the new prices are used immediately (price list, calculator, new stays).
+5. Operator edits the long-stay steps (from hour, % discount) and the maximum stay, and clicks "Save".
+6. System checks and saves them.
+
+**Alternative flows**
+- 3a. Part of the day has no active tariff → `tariffs_gap`; two active tariffs overlap → `tariffs_overlap`; nothing is saved.
+- 3b. Missing name, same from/to time or price ≤ 0 → error, nothing is saved.
+- 6a. First step does not start at 0 h, discount over 90 %, two steps at the same hour, or max. stay outside 1–24 h → error, nothing is saved.
+- Note: stays that already ended keep their saved price – tariff changes never change old stays.
+
+### UC-10 Manage discount codes (Operator)
+1. Operator opens Dashboard → tab "Slevové kódy" → "+ Nový kód".
+2. Operator enters code, type (percent / fixed amount), value, for whom (everyone / students / selected accounts), optional "valid until" and "once per NapPass".
+3. System checks the input and saves the code → it can be used on the pay page.
+4. Operator can edit a code (also rename it) or delete it (two clicks: "Opravdu smazat?").
+
+**Alternative flows**
+- 3a. Code already exists → `discount_code_taken`.
+- 3b. Invalid code (not 3–20 letters/digits), value ≤ 0 or percent > 100 → error.
+- 3c. "Selected accounts" with an e-mail that has no account → `discount_emails_invalid`.
+- 4a. A deleted code cannot be used any more; stays that used it keep their price and the code text.
 
 ### UC-11 Monitor pods (Operator)
-Operator sees the live map with overstay alerts; from there they can **mark clean**,
-**set out of order**, or **open/close the door manually** (UC-12, UC-13, UC-14).
+1. Operator opens Dashboard → tab "Živá mapa". The map **updates itself every 5 seconds** (ADR-09).
+2. System shows counters (free, occupied, cleaning, out of order, overstay) and all pods per location in their colours.
+3. Operator clicks a pod → details: state since, NapPass and running price (if occupied), last door actions.
+4. Operator chooses an action:
+   - **UC-12 Mark clean:** cleaning → free (BR-04)
+   - **UC-13 Out of order / back in service:** free or cleaning → out of order → free (BR-05)
+   - **UC-14 Open / close door manually:** logged with the operator's name (FR-24)
+5. System saves the change → the map and the pod terminal show it within 5 seconds.
+
+**Alternative flows**
+- 2a. A stay is longer than 12 h → red **overstay** alert at the top + red pod tile (BR-14); "Zobrazit" opens that pod.
+- 2b. A reservation is in its hold window → free pod shown as "📌 Rezervováno" (BR-20).
+- 4a. Pod is occupied → state buttons are not offered, the server refuses changes (`pod_occupied`) – only the terminal (the napper leaving) ends a stay.
+- 4b. Not allowed change (e.g. free → occupied by hand) → `invalid_transition`.
 
 ### UC-15 View all sessions (Operator)
 
