@@ -19,7 +19,15 @@ if errorlevel 1 (
 
 echo.
 echo  [2/3] Starting SnoozeBox (database, backend, website)...
-docker compose up -d
+if not exist ".env" (
+  copy ".env.example" ".env" >nul
+  echo.
+  echo  NOTE: docker\.env did not exist, so it was created from docker\.env.example.
+  echo        It uses the DEMO passwords - fine for trying it out, but change them
+  echo        in docker\.env before using SnoozeBox for real.
+  echo.
+)
+docker compose up --build -d
 if errorlevel 1 (
   echo.
   echo  SnoozeBox could not be started - see the messages above.

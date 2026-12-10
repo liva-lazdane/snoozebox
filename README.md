@@ -36,7 +36,7 @@ In the project folder there are three files you can **double-click** (Docker Des
 
 | File | What it does |
 |---|---|
-| `start-snoozebox.cmd` | starts Docker Desktop (if needed) + SnoozeBox, waits, opens http://localhost:8080 |
+| `start-snoozebox.cmd` | starts Docker Desktop (if needed) + SnoozeBox (`docker compose up --build -d`, so a fresh download builds the backend image), waits, opens http://localhost:8080. If `docker/.env` is missing it is created from `docker/.env.example` – that uses the **demo passwords**, so change them before real use |
 | `stop-snoozebox.cmd` | stops SnoozeBox – your data stays saved |
 | `reset-demo-data.cmd` | **deletes** all data and starts again with fresh demo data (asks first) – e.g. before a presentation |
 
